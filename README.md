@@ -8,6 +8,7 @@ A comic link-and-burst puzzle for the phone. Swipe through three or more pieces 
 - The tenth level of every map is the hardest, and beating it opens the next map
 - Every can counts by the alcohol it really holds
 - Links of 5 or more leave a shining piece that clears a line; big links earn a power-up
+- Every board has a shape of its own, with grime to scrub off the floor and conveyor belts that move after every turn
 - Clogged drains, cobwebs, kegs, coffee and toilets get in the way
 - Progress is kept on the phone it is played on
 

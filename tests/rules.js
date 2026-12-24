@@ -2,17 +2,21 @@
 const fs=require('fs'),src=fs.readFileSync(__dirname+'/../src/logic.js','utf8'),L=src.slice(src.indexOf('/*LOGIC*/'),src.indexOf('/*END*/')),games=+(process.argv[2]||3);
 new Function('G',L+`
 let bad=0,n=0;const ok=(c,m)=>{n++;if(!c){bad++;if(bad<25)console.log('FAIL',m)}};
-const all=LEVELS.map((_,i)=>i+1),MIX={};ok(LAST===50&&MAPS===5,'fifty levels on five maps');
+const all=LEVELS.map((_,i)=>i+1),MIX={},SHAPES=[];ok(LAST===50&&MAPS===5,'fifty levels on five maps');
 // shapes
 for(const q of all){const l=level(q),rows=l.m.length,text=l.m.join('');ok(l.m.every(r=>r.length===7),q+' width');ok(l.stop?rows>9:rows===9,q+' height');ok(l.k.length>=4&&l.k.length<=5,q+' kinds');ok(new Set(l.k).size===l.k.length,q+' kinds twice');ok(!l.k.includes(MANGO)||l.k.includes(CAN),q+' mango without lime');ok(/^[#.gchrwskt]+$/.test(text),q+' odd sign');
  ok(!text.includes('k')===!l.keg,q+' keg');ok(!text.includes('r')===!l.rub,q+' poops');if(l.rub)ok(text.split('r').length-1<=l.rub,q+' too many poops');
- (MIX[land(q)]??=new Set()).add(l.stop?'deep':l.rub?'clog':/[wskt]/.test(text)?'obstacles':'plain');
- // every hole is a plain rectangle of grass, away from the corners unless it is cut from the outline
- const hole=(c,r)=>l.m[r]?.[c]==='.',edge=new Set(),grow=(c,r)=>{const q=[[c,r]];for(const[a,b]of q){const k=a+','+b;if(!hole(a,b)||edge.has(k))continue;edge.add(k);q.push([a+1,b],[a-1,b],[a,b+1],[a,b-1])}};for(let r=0;r<rows;r++)for(let c=0;c<7;c++)if(hole(c,r)&&(!c||c===6||!r||r===rows-1))grow(c,r);
- const free=(c,r)=>hole(c,r)&&!edge.has(c+','+r);for(let r=0;r<rows;r++)for(let c=0;c<7;c++)if(free(c,r)&&!free(c-1,r)&&!free(c,r-1)){let w=1,h=1;while(free(c+w,r))w++;while(free(c,r+h))h++;for(let j=0;j<h;j++)for(let i=0;i<w;i++)ok(free(c+i,r+j),q+' ragged hole')}
+ (MIX[land(q)]??=new Set()).add(l.stop?'deep':l.rub?'clog':/[wskt]/.test(text)?'obstacles':l.dirt?'grime':l.belt?'belt':'plain');
+ // no two boards alike: at least three cells apart, one screen against another
+ for(const a of stops(q)){const o=l.m.slice(a,a+9).join('').replace(/[^.]/g,'#');for(const[p,v]of SHAPES)ok([...o].filter((ch,i)=>ch!==v[i]).length>2,q+' looks like '+p);SHAPES.push([q,o])}
+ if(l.dirt){ok(l.dirt.length===rows&&l.dirt.every(r=>/^[012]{7}$/.test(r)),q+' grime rows');ok(l.dirt.every((r,j)=>[...r].every((v,c)=>v==='0'||l.m[j][c]!=='.')),q+' grime on grass')}
+ for(const b of belts(q)){ok(new Set(b.map(key)).size===b.length,q+' belt crosses itself');b.forEach((p,i)=>{const z=b[(i+1)%b.length];ok(l.m[p[1]]?.[p[0]]&&l.m[p[1]][p[0]]!=='.'&&Math.abs(p[0]-z[0])+Math.abs(p[1]-z[1])===1,q+' belt broken at '+p)})}
  if(l.stop){ok(l.stop[0]===0&&l.stop.length===l.at.length&&l.at.at(-1)===1,q+' stops');ok(l.stop.at(-1)+9===rows,q+' last screen ends at '+(l.stop.at(-1)+9)+' of '+rows);ok(l.at.every((v,i)=>!i||v>l.at[i-1]),q+' marks');ok(l.more>0,q+' more')}
- deal(q);ok(S.ed===30&&S.lv===q,q+' edition');ok(hasMove(),q+' has a move');for(let c=0;c<7;c++)for(let r=0;r<rows;r++)ok(!!S.g[c][r]===(S.tile[c][r]>=0),q+' cell '+c+','+r);ok(S.goal>0&&S.goal===Math.round(S.goal),q+' goal');ok(q===1||target(q)>=target(q-1),q+' BAC goes up')}
+ deal(q);ok(S.ed===31&&S.lv===q,q+' edition');ok(hasMove(),q+' has a move');for(let c=0;c<7;c++)for(let r=0;r<rows;r++)ok(!!S.g[c][r]===(S.tile[c][r]>=0),q+' cell '+c+','+r);ok(S.goal>0&&S.goal===Math.round(S.goal),q+' goal');ok(q===1||target(q)>=target(q-1),q+' BAC goes up')}
 for(const g in MIX)ok(MIX[g].size>2,'map '+g+' mixes its levels: '+[...MIX[g]]);ok(target(1)===.08&&target(50)===.4,'from 0.08 to 0.40');ok([10,20,30,40,50].every(boss)&&!boss(9)&&place(10)===10&&land(10)===0&&land(11)===1&&place(11)===1,'ten to a map');
+// grime and belts
+deal(31);{let g=grimy();ok(g>0,'grime counts');const dark=cells(()=>true).find(([c,r])=>S.gr[c][r]===2);ok(wash(dark)&&grimy()===g&&wash(dark)&&grimy()===g-1&&!wash(dark),'dark grime takes two')}
+deal(15);{const b=belts()[0],was=b.map(at),n=roll();ok(n.length===b.length&&b.every((p,i)=>at(p)===was[(i||b.length)-1]||S.g.flat().includes(was[i])),'the belt moves on by one');ok(hasMove(),'and leaves a move')}
 // what a link is worth and leaves
 const blank=(k0=[0,1,2,5])=>{deal(1);S.k=k0;S.goal=1e6;for(let c=0;c<7;c++)for(let r=0;r<9;r++)S.g[c][r]=make(k0[(c+2*r)%k0.length])},lay=(k,ps)=>ps.forEach(p=>S.g[p[0]][p[1]]=make(k)),rowOf=(n,r=4)=>Array.from({length:n},(_,i)=>[i,r]),colOf=(n,c=3)=>Array.from({length:n},(_,i)=>[c,i]);
 for(const[k,rate1]of[[0,1],[1,1],[2,2],[3,2],[5,1.12],[4,.736]])for(let q=3;q<8;q++){blank();lay(k,rowOf(q));const p=plan(rowOf(q));ok(Math.abs(p.gain-q*(q-1)/2*rate1)<1e-9,'worth '+k+' x'+q+' '+p.gain);ok(q<5?!p.leave:p.leave[1].w===(q>6?6:3)&&p.leave[1].k===k&&p.leave[0][0]===q-1,'leaves '+q);S.rita=1;const m=plan(rowOf(q));ok(Math.abs(m.gain-q*(q-1)/2*rate1*(cutwater(k)?2:1))<1e-9,'after a Corona '+k)}

@@ -22,7 +22,7 @@ const TURN={0:0,3:Math.PI/2};
 const wears=o=>o.k===TOILET?17-o.hp:o.k===THORN?18+(o.u*3|0):o.k===BOX&&o.hp<2?12:cutwater(o.k)&&S.rita?'rita'+o.k:o.k;
 let knocks=new Map(),marked=new Set(),linked=new Set();
 // Every piece stands upright on the foot of its cell, all of them the same size. q: how far it is squashed (below 0: stretched).
-function piece(o,c,r,now,touched){o.u??=Math.random();const[a,b]=pos(c,r),y=b+o.dy*cw;if(y<-cw||y>H+cw)return;
+function piece(o,c,r,now,touched){o.u??=Math.random();let[a,b]=pos(c,r);if(o.m>0){a+=o.mx*o.m*cw;b+=o.my*o.m*cw}const y=b+o.dy*cw;if(y<-cw||y>H+cw)return;
  const q=o.q||0,pop=o.pop||0,bud=o.nu>0?o.k===THORN?-o.nu*o.nu:.3*o.nu*o.nu:0,z=(1+.3*pop)*(1+bud)*(touched?1.04:1),sx=z*(1+.34*q),sy=z*(1-q),X=a+(o.k===KEG&&o.t<4&&!calm?s*.03*Math.sin(now/28):0),Y=y+cw*.42*(z-sy),name=wears(o),fade=1-pop*pop;
  // Flushed: round and round, and down the drain.
  if(o.k===POOP&&pop){const u=1-pop;x.save();x.beginPath();x.rect(a-cw,b-cw*2,cw*2,cw*2.560);x.clip();x.translate(a,b+cw*.62*pop*pop);x.rotate(pop*pop*9);stamp(name,0,0,.35+.65*u,.35+.65*u);x.restore();return}
@@ -37,6 +37,7 @@ function piece(o,c,r,now,touched){o.u??=Math.random();const[a,b]=pos(c,r),y=b+o.
  x.globalAlpha=1}
 function draw(){if(!painted||!dressed())return;const now=performance.now(),k=cv.width/W,top=[],still=[];
  x.setTransform(k,0,0,k,0,0);x.clearRect(0,0,W,H);if(shake>.3)x.translate(Math.sin(now/19)*shake*.3,Math.cos(now/27)*shake*.3);
+ grime(Math.min(S.tile[0].length,Math.ceil(view+ROWS+(H-oy)/cw)));
  if(link.length&&!busy&&pl?.rays.length)aim(pl.rays,now);
  // New pieces come out from under the hedge.
  x.save();if(!S.top){x.beginPath();x.rect(0,oy-1,W,H);x.clip()}
@@ -73,7 +74,7 @@ function tick(t){const d=Math.min(.033,(t-last)/1000);last=t;if(jobs.length)jobs
  if(!busy&&!drag&&!armed&&!cur&&$('over').hidden&&$('meet').hidden){if(!tease&&t-idle>7000){tease=hint();teaseAt=t;tease?.forEach((p,i)=>setTimeout(()=>{if(tease&&at(p)){nudge(at(p),4.2);dirty=true}},i*110))}else if(tease&&t-teaseAt>1500){tease=null;idle=t-4500}}else if(!tease)idle=t;
  if(slide){slide.t+=d;const u=unit(slide.t/slide.T),was=view;slide.e=u<.5?4*u*u*u:1-(2-2*u)**3/2;view=slide.from+(S.top-slide.from)*slide.e;const y=(view-was)*cw;for(const p of parts)p.y-=y;glide();dirty=true;if(u>=1){const f=slide.then;slide=null;f()}}
  let live=dirty||link.length>0||shake>.3||parts.length>0;
- for(let c=0;c<N;c++)for(let r=S.top;r<S.top+ROWS;r++){const o=S.g[c][r];if(!o)continue;if(o.w!=null&&!calm)live=true;if(o.nu>0){o.nu-=d/.4;live=true}
+ for(let c=0;c<N;c++)for(let r=S.top;r<S.top+ROWS;r++){const o=S.g[c][r];if(!o)continue;if(o.w!=null&&!calm)live=true;if(o.nu>0){o.nu-=d/.4;live=true}if(o.m>0){o.m=Math.max(0,o.m-d/.3);live=true}
   if(calm){if(o.dy||o.v||o.q){o.dy=o.v=o.q=o.qv=0;live=true}continue}
   if(o.dy||o.v){live=true;if(o.wait>0){o.wait-=d;continue}o.v=Math.min(26,o.v+78*d);o.dy+=o.v*d;if(o.dy>=0){o.dy=0;o.qv=(o.qv||0)+Math.min(5.500,o.v*.42);o.v=0}}
   let q=o.q||0,y=o.qv||0;const to=o.dy?-Math.min(.12,o.v*.008):0;if(!q&&!y&&!to)continue;live=true;for(let n=Math.max(1,Math.ceil(d*240)),h=d/n;n--;){y+=((to-q)*SPRING-y*DRAG)*h;q+=y*h}

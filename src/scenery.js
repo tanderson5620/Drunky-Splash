@@ -67,6 +67,13 @@ function blob(z,f,dx=0,dy=0){const p=new Path2D;for(const[a,b,c,d]of core())p.re
 // A steel drain, m wide, seen from a little above.
 function grate(a,b,m){const n=m*.3;el(a+m*.02,b+n*.16,m*.54,n*.62,'rgba(24,14,8,.42)');el(a,b,m*.52,n*.58,'#33404c');el(a,b-n*.05,m*.485,n*.5,'#d5e0e8');el(a,b,m*.42,n*.4,'#0c1a26');x.save();x.beginPath();x.ellipse(a,b,m*.42,n*.4,0,0,7);x.clip();el(a,b+n*.3,m*.34,n*.2,'#2f9fd8');for(let i=-2;i<3;i++){x.fillStyle='#8fa3b2';x.fillRect(a+i*m*.15-m*.028,b-n,m*.056,n*2);x.fillStyle='#e6eef4';x.fillRect(a+i*m*.15-m*.028,b-n,m*.02,n*2)}x.restore()}
 const depth=Y=>unit((Y-cut())/Math.max(1,HH-cut())),stoneAt=(t,l)=>{const m=(a,b)=>Math.round((a+(b-a)*t)*l);return`rgb(${m(196,142)},${m(170,146)},${m(140,190)})`};
+// A belt is a steel track laid in the floor, with arrows that show which way it runs.
+function beltway(){for(const b of belts()){const L=b.map(p=>pos(...p)),way=new Path2D;L.forEach(p=>way.lineTo(...p));way.closePath();x.lineJoin='round';for(const[q,f]of[[.98,'#4a5666'],[.88,'#8492a4'],[.7,'#a3b0c0']]){x.lineWidth=cw*q;x.strokeStyle=f;x.stroke(way)}
+ L.forEach(([a,c],i)=>{const[e,f]=L[(i+1)%L.length];x.save();x.translate((a+e)/2,(c+f)/2);x.rotate(Math.atan2(f-c,e-a));x.fillStyle='#4a5666';x.fillRect(-cw*.16,-cw*.42,cw*.32,cw*.84);x.lineCap='round';x.lineWidth=cw*.085;x.strokeStyle='#ffd23f';x.beginPath();for(const d of[-.24,0,.24]){x.moveTo(-cw*.05,cw*(d-.09));x.lineTo(cw*.05,cw*d);x.lineTo(-cw*.05,cw*(d+.09))}x.stroke();x.restore()})}}
+// Grime lies on the floor in one sheet, darker where it is two coats thick.
+function grime(end){const got=(c,r,n)=>S.gr[c]?.[r]>=n&&tile(c,r);for(const[n,lo,hi,dot]of[[1,'#6c6e7e','#9496a6','#b0b2c0'],[2,'#262536','#484759','#626176']]){const p=new Path2D,q=new Path2D;let any=false;
+ for(let r=S.top;r<end;r++)for(let c=0;c<N;c++)if(got(c,r,n)){any=true;const[a,b]=pos(c,r),h=cw/2,z=cw*.24,L=got(c-1,r,n),E=got(c+1,r,n),U=got(c,r-1,n),D=got(c,r+1,n);p.roundRect(a-h-.3,b-h-.3,cw+.6,cw+.6,[L||U?0:z,E||U?0:z,E||D?0:z,L||D?0:z]);for(let i=0;i<3;i++){const u=hash(c*7+r*13+i),v=hash(c*3+r*29+i*5);q.moveTo(a+(u-.5)*cw*.8+cw*.07,b+(v-.5)*cw*.8);q.ellipse(a+(u-.5)*cw*.8,b+(v-.5)*cw*.8,cw*.07,cw*.05,0,0,7)}}
+ if(!any)continue;x.fillStyle=lo;x.fill(p);x.save();x.translate(0,-cw*.045);x.fillStyle=hi;x.fill(p);x.restore();x.fillStyle=dot;x.fill(q)}}
 let painted='',dusk=null;
 function scenery(){const mark=[W,H,HH,ox,oy,S.lv].join();if(!W||mark===painted)return;painted=mark;const now=view,was=x;view=0;
  const d=Math.min(cv.width/W,Math.sqrt(9e6/W/HH)),w=W,h=HH,page=plain(Math.round(w*d),Math.round(h*d)),g=page.getContext('2d'),{base:[lo,hi],tuft,fringe,hedge,bloom}=look();g.scale(d,d);x=g;
@@ -88,6 +95,7 @@ function scenery(){const mark=[W,H,HH,ox,oy,S.lv].join();if(!W||mark===painted)r
  lip.forEach(([X,Y],n)=>{if(Y<end||n%4)return;const z=s*(.15+.06*rand(n+.2)),t=depth(Y),l=.7+.26*rand(n+.7);oval(X+s*.02,Y+s*.05,z*1.06,z*.86,'rgba(28,12,6,.5)');oval(X,Y,z,z*.78,stoneAt(t,l*.66));oval(X-s*.01,Y-s*.03,z*.9,z*.62,stoneAt(t,l));oval(X-z*.24,Y-z*.3,z*.42,z*.22,stoneAt(t,l*1.220),-.2)});
  // the floor: sandy squares, the shadow of the hedge falling on it from the upper left
  const floor=plain(page.width,page.height);x=floor.getContext('2d');x.scale(d,d);blob(.03,'#eec7a1');x.globalCompositeOperation='source-atop';x.fillStyle='#e0ad80';x.beginPath();for(let c=0;c<N;c++)for(let r=0;r<S.tile[c].length;r++)if((c+r)%2&&tile(c,r)){const[a,b]=pos(c,r);x.roundRect(a-cw*.485,b-cw*.485,cw*.97,cw*.97,cw*.1)}x.fill();
+ beltway();
  const rows=S.tile[0].length,edge=(X,Y,w2,h2,down)=>{const z=cw*.17,v=x.createLinearGradient(X,Y,down?X:X+z,down?Y+z:Y);v.addColorStop(0,'rgba(96,48,12,.26)');v.addColorStop(1,'rgba(96,48,12,0)');x.fillStyle=v;x.fillRect(X-(down?2:0),Y-(down?0:2),w2,h2)};
  for(const[A,B,open,at2]of[[rows,N,(r,c)=>tile(c,r)&&!tile(c,r-1),(r,c,n)=>{const[a,b]=pos(c,r);edge(a-cw/2,b-cw/2,n*cw+4,cw*.2,1)}],[N,rows,(c,r)=>tile(c,r)&&!tile(c-1,r),(c,r,n)=>{const[a,b]=pos(c,r);edge(a-cw/2,b-cw/2,cw*.2,n*cw+4,0)}]])for(let i=0;i<A;i++)for(let j=0;j<B;j++)if(open(i,j)){let n=1;while(j+n<B&&open(i,j+n))n++;at2(i,j,n);j+=n}
  g.drawImage(floor,0,0,w,h);

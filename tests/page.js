@@ -2,7 +2,7 @@
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
 const hook=f=>fs.readFileSync(f,'utf8').replace('const hot=window.claude','window.T={run(c){return eval(c)}};const hot=window.claude'),FILE=process.env.FILE||path.join(__dirname,'../dist/index.html');
 // Somebody who has got as far as level n and has seen every card.
-const far=(n,more={})=>({'splash-road':{lv:n,top:n,seen:n,met:'drhwskt',best:Object.fromEntries(Array.from({length:n-1},(_,i)=>[i+1,1+i%3])),...more}});
+const far=(n,more={})=>({'splash-road':{lv:n,top:n,seen:n,met:'drhwsktmb',best:Object.fromEntries(Array.from({length:n-1},(_,i)=>[i+1,1+i%3])),...more}});
 async function page(name,parts,only=process.argv[2]){
  const b=await chromium.launch(),er=[];let n=0,bad=0;const ok=(c,m,x='')=>{n++;if(!c){bad++;console.log('BAD ',m,x)}};
  const open=async(store={},o={},src=hook(FILE),init)=>{const c=await b.newContext({viewport:{width:393,height:750},...o}),box={src};await c.route('http://x.test/',r=>r.fulfill({contentType:'text/html',body:box.src}));const p=await c.newPage();p.setDefaultTimeout(9000);p.on('pageerror',e=>er.push((e.message+' '+e.stack).slice(0,400)));p.box=box;

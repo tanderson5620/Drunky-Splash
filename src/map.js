@@ -3,20 +3,21 @@
 const HEX=50,STEP=15,DROP=STEP*HEX*1.732;
 // at: the ten stops, column and row. land: the top of a tile, two shades and a light. side: its cliff. road: edge, middle, dashes. sea: near and far.
 const THEME=[
-{name:'Apprentice school',last:'Final exam',at:[[2,0],[5,1],[8,0],[11,1],[12,3],[9,4],[6,3],[3,4],[4,7],[9,8]],land:['#74d83a','#54bd28','#a9f05c'],side:['#7a4d28','#96643a'],road:['#d9983a','#ffeaa3','rgba(160,112,58,.5)'],sea:[[79,220,245],[21,150,221]]},
-{name:'Super Plumber World',last:'The castle',at:[[9,0],[6,1],[3,0],[1,2],[4,3],[7,2],[10,3],[12,5],[8,6],[4,8]],land:['#3fd13f','#24b53a','#8df56a'],side:['#8f3f16','#cf6f2c'],road:['#c9701f','#ffd98a','rgba(176,92,24,.55)'],sea:[[126,216,255],[58,140,240]]},
-{name:'Residential',last:'Nightmare basement',at:[[4,0],[7,1],[10,0],[12,2],[9,3],[6,2],[3,3],[1,5],[5,6],[10,8]],land:['#7fe0a4','#5fc98a','#c2f9cf'],side:['#5b6a7c','#8496a8'],road:['#8a94a3','#e9edf2','rgba(120,130,146,.6)'],sea:[[102,229,220],[28,160,190]]},
-{name:'Union meeting',last:'The vote',at:[[10,0],[7,1],[4,0],[1,1],[1,3],[4,4],[7,3],[10,4],[12,6],[8,8]],land:['#f5b63c','#e89a24','#ffdc82'],side:['#6d3a16','#94531f'],road:['#a3602a','#f8e0b0','rgba(140,84,36,.5)'],sea:[[130,178,226],[66,98,178]]},
-{name:'Commercial',last:'The high-rise',at:[[8,0],[11,1],[12,3],[9,4],[6,3],[3,2],[1,4],[3,6],[6,7],[10,8]],land:['#a3b3cb','#8a9bb6','#d2dded'],side:['#3d4762','#55617f'],road:['#2b3040','#4b5267','rgba(255,214,72,.95)'],sea:[[112,108,190],[48,44,116]]}];
+{name:'Apprentice school',last:'Final exam',home:-2,at:[[1,0],[4,0],[5,2],[2,2],[1,4],[4,4],[5,6],[2,6],[5,8],[3,9]],land:['#74d83a','#54bd28','#a9f05c'],side:['#7a4d28','#96643a'],road:['#d9983a','#ffeaa3','rgba(160,112,58,.5)'],sea:[[79,220,245],[21,150,221]]},
+{name:'Super Plumber World',last:'The castle',home:-2,at:[[3,0],[1,1],[2,3],[5,2],[4,4],[1,4],[2,6],[5,6],[4,8],[3,9]],land:['#3fd13f','#24b53a','#8df56a'],side:['#8f3f16','#cf6f2c'],road:['#c9701f','#ffd98a','rgba(176,92,24,.55)'],sea:[[126,216,255],[58,140,240]]},
+{name:'Residential',last:'Nightmare basement',home:2,at:[[3,0],[5,1],[4,3],[1,2],[2,4],[5,4],[4,6],[1,5],[2,7],[3,9]],land:['#7fe0a4','#5fc98a','#c2f9cf'],side:['#5b6a7c','#8496a8'],road:['#8a94a3','#e9edf2','rgba(120,130,146,.6)'],sea:[[102,229,220],[28,160,190]]},
+{name:'Union meeting',last:'The vote',home:2,at:[[3,0],[5,1],[4,3],[1,2],[2,4],[5,4],[4,6],[1,6],[2,8],[3,9]],land:['#f5b63c','#e89a24','#ffdc82'],side:['#6d3a16','#94531f'],road:['#a3602a','#f8e0b0','rgba(140,84,36,.5)'],sea:[[130,178,226],[66,98,178]]},
+{name:'Commercial',last:'The high-rise',home:-2,at:[[3,0],[1,1],[2,3],[5,2],[4,4],[1,4],[2,6],[5,5],[4,7],[3,9]],land:['#a3b3cb','#8a9bb6','#d2dded'],side:['#3d4762','#55617f'],road:['#2b3040','#4b5267','rgba(255,214,72,.95)'],sea:[[112,108,190],[48,44,116]]}];
 const hex=(c,r)=>[HEX*(2.6+1.5*c),HEX*(7+1.732*(r+(c&1?.5:0)))];
 const STOPS=THEME.flatMap((T,g)=>T.at.map(([c,r],i)=>({n:g*TEN+i+1,g,c,r:r+g*STEP,p:hex(c,r+g*STEP)}))),stop=n=>STOPS[n-1].p;
 // From where to where each island is painted, starting just under the last stop of the one above it.
 const ends=THEME.map((T,g)=>[g?stop(g*TEN)[1]+190:0,stop(g*TEN+TEN)[1]+262]),bridge=g=>{const[X,Y]=stop(g*TEN);return[X,Y+206,stop(g*TEN+1)[1]-204]};
-const world={w:HEX*23.5,h:ends[4][1]+60,tiles:new Map(),tall:[],small:[]},wc=$('atlas'),wg=wc.getContext('2d');
+const world={w:HEX*14.2,h:ends[4][1]+60,tiles:new Map(),tall:[],small:[]},wc=$('atlas'),wg=wc.getContext('2d');
 let car={x:0,y:0,a:0,v:0,f:1,d:1,tip:0,roll:0},way=[],near1=0,flip=null,lands=THEME.map(()=>null),side=-1,cam=null,puffs=[],held=null,keysDown=new Set(),mapZ=1;
 const tileAt=(X,Y)=>{const c0=Math.round((X/HEX-2.6)/1.5);let b=null,d=1e9;for(let c=c0-1;c<=c0+1;c++){const r0=Math.round((Y/HEX-7)/1.732-(c&1?.5:0));for(let r=r0-1;r<=r0+1;r++){const[x1,y1]=hex(c,r),q=Math.hypot(x1-X,y1-Y);if(q<d){d=q;b=c+','+r}}}return b};
 const beside=(c,r)=>{const d=c&1?0:-1;return[[c,r-1],[c,r+1],[c-1,r+d],[c-1,r+d+1],[c+1,r+d],[c+1,r+d+1]]};
-const got=n=>n<=seen,isLand=(X,Y)=>{const t=world.tiles.get(tileAt(X,Y));return!!t&&got(t.n)&&(!t.wood||Math.abs(X-t.x)<20)},sideOf=Y=>{let g=0;while(g<MAPS-1&&Y>ends[g][1]+40)g++;return g};
+// The whole of an island is there once its first level is; what has not been reached yet is locked.
+const shown=(n=seen)=>(land(n)+1)*TEN,got=n=>n<=shown(),isLand=(X,Y)=>{const t=world.tiles.get(tileAt(X,Y));return!!t&&got(t.n)&&(!t.wood||Math.abs(X-t.x)<20)},sideOf=Y=>{let g=0;while(g<MAPS-1&&Y>ends[g][1]+40)g++;return g};
 // What stands about on each island: kind, how often, the ground it needs, half its width, its height.
 const STUFF=[
 [['tree',.42,13,20,46],['cone',.14,9,12,24],['rack',.14,28,34,42],['chalk',.14,22,26,48],['bench',.16,20,26,30]],
@@ -34,9 +35,9 @@ const segs=[];
  const down=(X,a,b)=>Array.from({length:10},(_,i)=>[X,a+(b-a)*i/9]);
  for(let g=1;g<MAPS;g++){const o=STOPS[g*TEN-1],e=STOPS[g*TEN],[X,a,b]=bridge(g);for(let r=o.r+1;r<e.r;r++)add(o.c,r,e.n,true);segs.push({n:e.n,g:g-1,line:down(X,o.p[1],a+6)},{n:e.n,g,line:down(X,b-2,e.p[1])})}
  // each island's great building stands behind its tenth stop
- const homes=THEME.map((T,g)=>{const o=STOPS[g*TEN+9],[X,Y]=hex(o.c,o.r-2);for(const q of[[o.c,o.r-2],...beside(o.c,o.r-2)])add(...q,o.n);world.tall.push({x:X,y:Y+30,q:52,w:60,h:150,n:o.n,k:['school','castle','flood','hall','rise'][g],big:1});return[X,Y]});
+ const homes=THEME.map((T,g)=>{const o=STOPS[g*TEN+9],c=o.c+T.home,[X,Y]=hex(c,o.r-1);for(const q of[[c,o.r-1],...beside(c,o.r-1)])add(...q,o.n);world.tall.push({x:X,y:Y+30,q:52,w:60,h:150,n:o.n,k:['school','castle','flood','hall','rise'][g],big:1});return[X,Y]});
  // nothing may stand on a road, or so close below one that it hides it
- const dots=segs.flatMap(o=>o.line).concat(STOPS.map(o=>o.p)),open=(q,w,h,X,Y)=>dots.every(p=>Math.hypot(p[0]-X,p[1]-Y)>q+26&&!(Math.abs(p[0]-X)<w+16&&p[1]>Y-h-16&&p[1]<Y+10));
+ const dots=segs.flatMap(o=>o.line).concat(STOPS.map(o=>o.p)),open=(q,w,h,X,Y)=>dots.every(p=>Math.hypot(p[0]-X,p[1]-Y)>q+34&&!(Math.abs(p[0]-X)<w+16&&p[1]>Y-h-16&&p[1]<Y+10));
  const fits=([,,q,w,h],X,Y)=>open(q,w,h,X,Y)&&world.tall.every(o=>Math.hypot(o.x-X,(o.y-Y)*1.25)>o.q+q+7&&!(o.big&&Math.abs(o.x-X)<w+72&&(Y<=o.y?Y>o.y-135:Y-h<o.y-8)));
  for(const t of world.tiles.values()){if(t.wood)continue;const g=land(t.n),L=STUFF[g];if(Math.hypot(t.x-homes[g][0],t.y-homes[g][1])<30)continue;
   for(let j=0;j<4;j++){const X=t.x+(hash(t.i*5+j)-.5)*HEX*1.15,Y=t.y+(hash(t.i*9+j+60)-.5)*HEX;let u=hash(t.i*3+j*31),k=0;while(k<L.length-1&&(u-=L[k][1])>0)k++;
@@ -112,7 +113,7 @@ function smallOne(g,o,z){const k=hash(o.i+7),X=o.x,Y=o.y;if(z===4){if(k<.3){spot
  spotAt(g,X+1,Y+4,5,2,'rgba(20,40,10,.25)');if(z===3){const f=['#c2381c','#ff7a2a','#ffe07a','#8a3a14'][k*4|0];for(let j=0;j<3;j++)spotAt(g,X+j*6-6,Y+hash(o.i+j)*7-3,4,2.300,f,hash(o.i+j*3)*3);return}
  if(z===1&&k<.42){spotAt(g,X,Y-5,5.500,7,'#a86400');spotAt(g,X-.6,Y-5,4.200,5.800,'#ffd83a');g.fillStyle='#fff3a8';g.fillRect(X-1.600,Y-8.500,1.900,7);return}
  const f=['#fff','#ffd84d','#ff9fc4','#c9b8ff'][k*4|0];for(let j=0;j<5;j++)spotAt(g,X+Math.cos(j*1.257)*3.400,Y+Math.sin(j*1.257)*3,2.700,2.300,f);spotAt(g,X,Y,2,2,'#f0a020')}
-function bakeLand(k,upto2=seen){const T0=THEME[k],[y0,y1]=ends[k],H2=y1-y0,here=n=>land(n)===k&&n<=upto2,d=Math.min(2,devicePixelRatio||1),c=canvas(world.w*d,H2*d),g=c.getContext('2d');g.scale(d,d);g.translate(0,-y0);const T=[...world.tiles.values()].filter(t=>here(t.n)&&!t.wood).sort((a,b)=>a.y-b.y||a.x-b.x),L=T0.land;
+function bakeLand(k,upto2=shown()){const T0=THEME[k],[y0,y1]=ends[k],H2=y1-y0,here=n=>land(n)===k&&n<=upto2,d=Math.min(2,devicePixelRatio||1),c=canvas(world.w*d,H2*d),g=c.getContext('2d');g.scale(d,d);g.translate(0,-y0);const T=[...world.tiles.values()].filter(t=>here(t.n)&&!t.wood).sort((a,b)=>a.y-b.y||a.x-b.x),L=T0.land;
  for(const[q,f]of[[1.42,'rgba(210,244,250,.2)'],[1.28,'rgba(220,248,250,.33)'],[1.14,'rgba(240,255,252,.75)']]){const l=canvas(world.w,H2),y=l.getContext('2d');y.translate(0,-y0);for(const t of T){hexPath(y,t.x,t.y+14,HEX*q);y.fillStyle='#fff';y.fill()}y.globalCompositeOperation='source-in';y.fillStyle=f;y.fillRect(0,y0,l.width,l.height);g.drawImage(l,0,y0);free(l)}
  for(const t of T){g.fillStyle=T0.side[0];hexPath(g,t.x,t.y+18,HEX+.6);g.fill();g.fillStyle=T0.side[1];hexPath(g,t.x,t.y+9,HEX+.6);g.fill();
   hexPath(g,t.x,t.y,HEX+.6);const q=g.createLinearGradient(t.x-30,t.y-40,t.x+30,t.y+40),odd=k===1&&(t.c+2*t.r)%3===0;q.addColorStop(0,L[2]);q.addColorStop(.5,L[0]);q.addColorStop(1,L[1]);g.fillStyle=odd?L[1]:L[0];g.fill();g.globalAlpha=(k===1?.35:.55)+.4*hash(t.i);g.fillStyle=q;hexPath(g,t.x,t.y,HEX-1.500);g.fill();g.globalAlpha=1;
@@ -128,8 +129,8 @@ function drive(X,Y){car.lost=false;const middle=(x,y)=>{let d=1e9,b;for(const t 
  if(!from.has(b)){way=[];return}const pts=[[X,Y]];for(let k=b;k&&k!==a;k=from.get(k)){const t=world.tiles.get(k);pts.unshift([t.x,t.y])}if(wet)pts.unshift([A.x,A.y]);way=pts}
 const clear=(a,b)=>{const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/4);for(let i=1;i<=n;i++)if(!isLand(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n))return false;return true};
 // After a win: old ground, then each new tile spins up out of the sea, and the van sets off for the new level. After a tenth level the bridge goes down first.
-function uncover(){const goal=Math.min(upto,LAST),was=seen;if(goal<=was)return false;const g=land(goal),span=place(goal)===1&&g>0,old=span?null:lands[g]||bakeLand(g,was),[X,Y]=stop(was),T=[...world.tiles.values()].filter(t=>!t.wood&&t.n>was&&t.n<=goal&&land(t.n)===g).map(t=>({t,d:.5+Math.hypot(t.x-X,t.y-Y)/520}));
- if(span){free(lands[g-1]);lands[g-1]=bakeLand(g-1,goal)}lands[g]=bakeLand(g,goal);if(calm)saw(goal);else flip={g,old,T,t:0,end:Math.max(...T.map(m=>m.d))+.7,goal,said:new Set(),plank:span?bridge(g):null};return true}
+function uncover(){const goal=Math.min(upto,LAST),was=seen;if(goal<=was)return false;const g=land(goal),span=g>0,old=null;if(g===land(was)){seen=goal;keep();return false}const [X,Y]=stop(was),T=[...world.tiles.values()].filter(t=>!t.wood&&land(t.n)===g).map(t=>({t,d:.5+Math.hypot(t.x-X,t.y-Y)/800}));
+ if(span){free(lands[g-1]);lands[g-1]=bakeLand(g-1)}lands[g]=bakeLand(g,shown(goal));if(calm)saw(goal);else flip={g,old,T,t:0,end:Math.max(...T.map(m=>m.d))+.7,goal,said:new Set(),plank:span?bridge(g):null};return true}
 const saw=goal=>{seen=goal;free(flip?.old);flip=null;keep();if(side>=0)hops()};
 // The name of the island at the top of the screen, and the buttons to its neighbours.
 const ashore=()=>{const g=sideOf(car.y);if(g!==side){side=g;$('mh').textContent=THEME[g].name;hops()}};
@@ -147,39 +148,41 @@ function roam(d,now){let moving=false;
    let q=Math.atan2(dir[1],dir[0])-car.a;q=Math.atan2(Math.sin(q),Math.cos(q));car.a+=q*(1-Math.exp(-11*d));car.roll+=Math.cos(car.a)*st/9;if(Math.random()<d*16)puffs.push({x:car.x-car.f*54,y:car.y+7,u:-car.f*20,v:-14,t:.55,f:'rgba(250,240,220,.75)'})}
   // which way the van faces, and how far its nose points up or down the slope
   if(dir&&Math.abs(Math.cos(car.a))>.2)car.d=Math.cos(car.a)<0?-1:1;car.f=calm?car.d:Math.max(-1,Math.min(1,car.f+Math.sign(car.d-car.f)*Math.min(Math.abs(car.d-car.f),d*9)));car.tip+=((dir&&!calm?Math.sin(car.a)*.2:0)-car.tip)*(1-Math.exp(-9*d));
-  let n=0;for(const o of STOPS)if(got(o.n)&&Math.hypot(o.p[0]-car.x,o.p[1]-car.y)<44)n=o.n;ashore();if(n!==near1){near1=n;info();if(n){tone('triangle',620,930,0,.16,.12);store('splash-car',stop(n))}}}
+  let n=0;for(const o of STOPS)if(got(o.n)&&Math.hypot(o.p[0]-car.x,o.p[1]-car.y)<44)n=o.n;ashore();if(n!==near1){near1=n;info();if(n){tone('triangle',620,930,0,.16,.12);store('splash-van',stop(n))}}}
  for(const p of puffs){p.x+=p.u*d;p.y+=p.v*d;if(p.star)p.v+=190*d;p.t-=d}puffs=puffs.filter(p=>p.t>0);
- const w=innerWidth,h=innerHeight,to=flip?stop(flip.goal):[car.x,car.y],vw=w/mapZ,vh=(h-250)/mapZ,lim=(v,m,size)=>size>m?m/2:Math.max(size/2-(m===world.h?120:60),Math.min(m-size/2+60,v)),X=lim(to[0],world.w,vw),Y=lim(to[1],world.h,vh);if(!cam)cam=flip?[lim(car.x,world.w,vw),lim(car.y,world.h,vh)]:[X,Y];const k=calm?1:1-Math.exp(-(flip?2.6:5)*d);cam[0]+=(X-cam[0])*k;cam[1]+=(Y-cam[1])*k;paintMap(now,moving)}
+ const w=innerWidth,h=innerHeight,mid=g=>(stop(g*TEN+1)[1]+stop(g*TEN+TEN)[1])/2,X=world.w/2,Y=mid(flip?land(flip.goal):sideOf(car.y));if(!cam)cam=[X,flip?mid(sideOf(car.y)):Y];const k=calm?1:1-Math.exp(-(flip?2.6:5)*d);cam[0]+=(X-cam[0])*k;cam[1]+=(Y-cam[1])*k;paintMap(now,moving)}
+// All ten levels of an island fit on the screen, whatever its shape. The numbers and the van are drawn larger to make up for it.
+const zoom=()=>Math.max(.2,Math.min(1.35,innerWidth/660,(innerHeight-222)/1010)),bigger=()=>Math.max(1,Math.min(1.9,.92/mapZ)),swell=(g,X,Y,k,f)=>{g.save();g.translate(X,Y);g.scale(k,k);g.translate(-X,-Y);f();g.restore()};
 // The sea takes on the colour of the island it washes round.
 const seaAt=(Y,i)=>{const u=Math.max(0,Math.min(MAPS-1.001,(Y-ends[0][1]/2)/DROP)),a=u|0,f=unit((u-a-.25)*2),m=THEME[a].sea[i],n=THEME[a+1].sea[i];return`rgb(${m.map((v,j)=>Math.round(v+(n[j]-v)*f)).join()})`};
-function paintMap(now,moving){const g=wg,d=Math.min(2,devicePixelRatio||1),w=innerWidth,h=innerHeight,t=calm?0:now/1000;if(wc.width!==Math.round(w*d)||wc.height!==Math.round(h*d)){wc.width=Math.round(w*d);wc.height=Math.round(h*d)}mapZ=Math.max(1,Math.min(1.35,w/620));g.setTransform(d,0,0,d,0,0);
+function paintMap(now,moving){const g=wg,d=Math.min(2,devicePixelRatio||1),w=innerWidth,h=innerHeight,t=calm?0:now/1000;if(wc.width!==Math.round(w*d)||wc.height!==Math.round(h*d)){wc.width=Math.round(w*d);wc.height=Math.round(h*d)}mapZ=zoom();g.setTransform(d,0,0,d,0,0);
  const sea=g.createLinearGradient(0,0,w,h);sea.addColorStop(0,seaAt(cam[1]-200,0));sea.addColorStop(1,seaAt(cam[1]+200,1));g.fillStyle=sea;g.fillRect(0,0,w,h);const ax=w/2-cam[0]*mapZ,ay=96+(h-250)/2-cam[1]*mapZ;g.setTransform(d*mapZ,0,0,d*mapZ,d*ax,d*ay);
  const x0=-ax/mapZ,y0=-ay/mapZ,vw=w/mapZ,vh=h/mapZ;g.strokeStyle='rgba(235,255,250,.4)';g.lineWidth=2.500;g.lineCap='round';for(let j=Math.floor(y0/62);j<(y0+vh)/62;j++)for(let i=Math.floor(x0/118);i<(x0+vw)/118;i++){const u=hash(i*7.3+j*13.1),a=i*118+u*70+Math.sin(t*.7+u*9)*7,b=j*62+hash(i+j*5)*30,l=7+u*9;g.globalAlpha=.35+.35*Math.sin(t+u*20);g.beginPath();g.moveTo(a-l,b);g.quadraticCurveTo(a-l/2,b-5,a,b);g.quadraticCurveTo(a+l/2,b+5,a+l,b);g.stroke()}g.globalAlpha=1;
  // Only the islands near by are kept painted.
  const mid=sideOf(cam[1]);for(let i=0;i<MAPS;i++){const[a,b]=ends[i];if(Math.abs(i-mid)>1&&lands[i]&&flip?.g!==i){free(lands[i]);lands[i]=null}if(y0>b||y0+vh<a||i>land(flip?flip.goal:seen))continue;const c=flip?.g===i?flip.old:lands[i]??=bakeLand(i);if(c)g.drawImage(c,0,a,world.w,b-a)}
  if(flip){const L2=lands[flip.g],up=ends[flip.g][0],s2=L2.width/world.w;if(flip.plank){const[X,a,b]=flip.plank,L=(b-a+40)*unit((flip.t-.4)/1);if(L>0)g.drawImage(L2,(X-44)*s2,(a-22-up)*s2,88*s2,L*s2,X-44,a-22,88,L)}
   for(const m of [...flip.T].sort((a,b)=>a.t.y-b.t.y)){const p=Math.max(0,Math.min(1,(flip.t-m.d)/.55));if(!p)continue;const e=1-(1-p)**3,c=Math.cos((1-e)*3.1416),lift=-46*Math.sin(p*3.1416),[s0,s1]=THEME[flip.g].side;g.save();g.translate(m.t.x,m.t.y+lift);g.scale(1,Math.max(.04,Math.abs(c)));if(c>0){hexPath(g,0,14,HEX);g.fillStyle=s0;g.fill();hexPath(g,0,0,HEX+.5);g.clip();g.drawImage(L2,(m.t.x-HEX)*s2,(m.t.y-HEX-up)*s2,HEX*2*s2,HEX*2*s2,-HEX,-HEX,HEX*2,HEX*2)}else{hexPath(g,0,0,HEX);g.fillStyle=s1;g.fill();g.lineWidth=5;g.strokeStyle=s0;g.stroke()}g.restore()}}
- const shown=(X,Y)=>X>x0-120&&X<x0+vw+120&&Y>y0-60&&Y<y0+vh+170;for(const o of lettered)if(got(o.n)&&shown(o.x,o.y))letter(g,o);for(const o of STOPS)if(got(o.n)&&shown(...o.p))plate(g,...o.p,o.n,o.n===near1,t);
+ const inView=(X,Y)=>X>x0-120&&X<x0+vw+120&&Y>y0-60&&Y<y0+vh+170;for(const o of lettered)if(got(o.n)&&inView(o.x,o.y))letter(g,o);for(const o of STOPS)if(got(o.n)&&inView(...o.p))swell(g,...o.p,bigger()*.95,()=>plate(g,...o.p,o.n,o.n===near1,t));
  for(const p of puffs)if(!p.star)spotAt(g,p.x,p.y,7*(1.2-p.t),6*(1.2-p.t),p.f);
- van(g,t,moving);for(const o of world.tall)if(got(o.n)&&o.y>car.y+10&&o.y-o.h*(o.z||1)<car.y+10&&Math.abs(o.x-car.x)<o.w+56){tallOne(g,o);letter(g,o)}
+ swell(g,car.x,car.y+10,Math.min(1.45,bigger()),()=>van(g,t,moving));for(const o of world.tall)if(got(o.n)&&o.y>car.y+10&&o.y-o.h*(o.z||1)<car.y+10&&Math.abs(o.x-car.x)<o.w+56){tallOne(g,o);letter(g,o)}
  for(const p of puffs)if(p.star){g.save();g.translate(p.x,p.y);g.rotate(p.t*6);g.globalAlpha=Math.min(1,p.t*2);g.fillStyle=p.f;g.beginPath();for(let i=0;i<10;i++){const q=i%2?3:7;g.lineTo(Math.cos(i*.628)*q,Math.sin(i*.628)*q)}g.fill();g.restore()}
  g.setTransform(d,0,0,d,0,0);for(let i=0;i<3;i++){const X=((t*9+i*w*.55)%(w*1.8))-w*.4,Y=h*(.24+.23*i);for(let j=0;j<4;j++)spotAt(g,X+j*46,Y+(j%2)*16,58,26,'rgba(20,60,60,.05)')}}
 // A numbered stone at every stop, a bigger golden one at the tenth, with its name below.
 const CUP=new Path2D(PLUNGE);
-function plate(g,X,Y,n,on1,t){const won=best[n]||0,fresh=n===upto,top2=boss(n),z=top2?1.360:1,lift=on1?-3:0,e=(a,b,m,k,f,q=0)=>spotAt(g,X+a*z,Y+b*z+(b<5?lift:0),m*z,k*z,f,q);e(3,8,31,19,'rgba(50,28,8,.32)');e(0,5,29,21,top2?'#8a5200':'#6f4a22');e(0,0,29,21,won||top2?'#ffc93c':'#f3e3bd');e(0,0,24,16.500,won?'#2f9a3f':fresh?'#d3263f':top2?'#a86400':'#8b8a78');e(-7,-7,10,4,'rgba(255,255,255,.35)',-.3);
+function plate(g,X,Y,n,on1,t){const won=best[n]||0,fresh=n===upto,top2=boss(n),z=top2?1.360:1,lift=on1?-3:0,e=(a,b,m,k,f,q=0)=>spotAt(g,X+a*z,Y+b*z+(b<5?lift:0),m*z,k*z,f,q);e(3,8,31,19,'rgba(50,28,8,.32)');e(0,5,29,21,top2?'#8a5200':'#6f4a22');e(0,0,29,21,won||top2?'#ffc93c':fresh?'#fff6e0':'#d9d2bd');e(0,0,24,16.500,won?'#2f9a3f':fresh?'#d3263f':'#8b8a78');e(-7,-7,10,4,'rgba(255,255,255,.35)',-.3);
  g.font=`600 ${20*z}px Outfit,sans-serif`;g.textAlign='center';g.lineJoin='round';g.lineWidth=5;g.strokeStyle='rgba(30,20,10,.7)';g.strokeText(n,X,Y+lift+7*z);g.fillStyle='#fff';g.fillText(n,X,Y+lift+7*z);
  if(top2){const T=THEME[land(n)].last;g.font='16px "Lilita One",Outfit,sans-serif';const w=g.measureText(T).width+20;g.beginPath();g.roundRect(X-w/2,Y+32,w,23,7);g.fillStyle='#fff1cf';g.fill();g.lineWidth=2.500;g.strokeStyle='#5a2a0c';g.stroke();g.fillStyle='#4a2408';g.fillText(T,X,Y+49)}
  if(won&&!on1)for(let i=0;i<3;i++){g.save();g.translate(X-23+i*17,Y-41*z+(i===1?-4:0));g.scale(.5,.5);g.lineWidth=7;g.lineJoin='round';g.strokeStyle='#4a2d16';g.stroke(CUP);g.fillStyle=i<won?'#ff4a3c':'#c9b48c';g.fill(CUP);g.restore()}
- else if(!won&&!on1){const b=Y-46*z+(calm?0:Math.sin(t*4)*4);g.fillStyle='#ffd23f';g.strokeStyle='#4a2d16';g.lineWidth=4;g.beginPath();g.moveTo(X-11,b);g.lineTo(X+11,b);g.lineTo(X,b+15);g.closePath();g.stroke();g.fill()}}
+ else if(fresh&&!on1){const b=Y-46*z+(calm?0:Math.sin(t*4)*4);g.fillStyle='#ffd23f';g.strokeStyle='#4a2d16';g.lineWidth=4;g.beginPath();g.moveTo(X-11,b);g.lineTo(X+11,b);g.lineTo(X,b+15);g.closePath();g.stroke();g.fill()}}
 // The sign under the map: what waits at this stop.
 const bill=n=>[...planned(n),...(level(n).rub?[['r',level(n).rub]]:[])];
-function info(){const n=near1>0?near1:0,mine=!!kept&&kept.lv===n,L=n?bill(n):[],deep=n&&stops(n).length>1;$('where').textContent=n?'Level '+n:'Drive the van';$('what').innerHTML=(L.length?`<span class="bill" role="img" aria-label="${L.map(v=>plenty(...v)).join(', ')}">${chips(L)}</span>`:'')+(n?mine?`You left off ${kept.scr?`on screen ${kept.scr+1} of ${stops(n).length}, `:''}with ${kept.mv} moves to go.`:`${boss(n)?`<b>${THEME[land(n)].last}.</b> `:''}${deep?stops(n).length+' screens deep. ':''}${L.length?'Clear these and get':'Get'} him to ${target(n).toFixed(2)}${deep?'':` in ${level(n).mv} moves`}.`+(best[n]?'':` First win: ${POW[giftOf(n)].name}.`):'Tap or hold anywhere to drive. Stop at a number to play it.');
+function info(){const n=near1>0?near1:0;if(n>upto){$('where').textContent='Level '+n;$('what').textContent=`Locked. Beat level ${n-1} first.`;$('mine').innerHTML='';$('play').hidden=$('re').hidden=true;return}const mine=!!kept&&kept.lv===n,L=n?bill(n):[],deep=n&&stops(n).length>1;$('where').textContent=n?'Level '+n:'Drive the van';$('what').innerHTML=(L.length?`<span class="bill" role="img" aria-label="${L.map(v=>plenty(...v)).join(', ')}">${chips(L)}</span>`:'')+(n?mine?`You left off ${kept.scr?`on screen ${kept.scr+1} of ${stops(n).length}, `:''}with ${kept.mv} moves to go.`:`${boss(n)?`<b>${THEME[land(n)].last}.</b> `:''}${deep?stops(n).length+' screens deep. ':''}${L.length?'Clear these and get':'Get'} him to ${target(n).toFixed(2)}${deep?'':` in ${level(n).mv} moves`}.`+(best[n]?'':` First win: ${POW[giftOf(n)].name}.`):'Tap or hold anywhere to drive. Stop at a number to play it.');
  $('mine').innerHTML=n&&best[n]?row(best[n]):'';$('play').hidden=!n;$('play').textContent=mine?'Keep going':best[n]?'Play again':'Play';$('re').hidden=!mine;$('total').textContent=Object.values(best).reduce((a,b)=>a+b,0)}
 function marks(){$('list').innerHTML=STOPS.filter(o=>got(o.n)&&o.n<=upto).map(({n})=>`<li><button data-n="${n}">Drive to level ${n}, ${best[n]||0} of 3 plungers</button></li>`).join('')}
 // The way to the islands above and below. The next one stays locked until the tenth level here is beaten.
 const LOCK='<svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="#7a4d25" stroke-width="3" d="M7 11V8Q7 3 12 3T17 8V11"/><rect x="4" y="10.500" width="16" height="11" rx="3" fill="#ffc93c" stroke="#7a4d25" stroke-width="2"/><circle cx="12" cy="16" r="1.800" fill="#7a4d25"/></svg>';
 function hops(){for(const[id,g]of[['up',side-1],['down',side+1]]){const b=$(id),T=THEME[g],shut=!!T&&g*TEN>=seen;b.hidden=!T;if(!T)continue;b.lastElementChild.innerHTML=`Map ${g+1}`+(shut?LOCK:'');b.setAttribute('aria-label',shut?`Map ${g+1}, ${T.name}, locked`:`Go to map ${g+1}, ${T.name}`)}}
-function atlas(open){$('map').hidden=!open;keysDown.clear();held=null;if(!open){if(W)ready();cam=null;puffs=[];store('splash-car',[car.x,car.y]);return}
+function atlas(open){$('map').hidden=!open;keysDown.clear();held=null;if(!open){if(W)ready();cam=null;puffs=[];store('splash-van',[car.x,car.y]);return}
  way=[];side=-1;ashore();if(!uncover())lands[side]??=bakeLand(side);marks();info();$('shut').hidden=!$('over').hidden||kept!==S;near1=-1;wc.focus({preventScroll:true})}
 function park(n){[car.x,car.y]=stop(n)}
 // Straight over to another island, to the level that is next or its first one, in a puff of smoke.
@@ -187,11 +190,11 @@ function hop(g){if(flip||!THEME[g])return;if(g*TEN>=seen){$('where').textContent
  const cloud=()=>{for(let i=0;i<20;i++){const a=Math.random()*6.283,v=30+90*Math.random();puffs.push({x:car.x+Math.cos(a)*14,y:car.y+Math.sin(a)*10,u:Math.cos(a)*v,v:Math.sin(a)*v*.7-20,t:.5+.5*Math.random(),f:i%3?'rgba(255,255,255,.9)':'rgba(170,214,240,.9)'})}};
  cloud();park(land(seen)===g?seen:g*TEN+1);cam=null;cloud();way=[];near1=-1;tone('sine',300,900,0,.3,.14);tone('sine',900,420,.25,.35,.12);wc.focus({preventScroll:true})}
 {const at2=e=>[(e.clientX-innerWidth/2)/mapZ+cam[0],(e.clientY-96-(innerHeight-250)/2)/mapZ+cam[1]];let when=0;
- const to=e=>{if(flip||!cam)return;const[X,Y]=at2(e);let q=[X,Y];for(const o of STOPS)if(got(o.n)&&Math.hypot(o.p[0]-X,o.p[1]-Y)<40)q=o.p;drive(...q)};
+ const to=e=>{if(flip||!cam)return;const[X,Y]=at2(e);let q=[X,Y];for(const o of STOPS)if(got(o.n)&&Math.hypot(o.p[0]-X,o.p[1]-Y)<Math.max(40,24/mapZ))q=o.p;drive(...q)};
  wc.addEventListener('pointerdown',e=>{held=e;unlock();try{wc.setPointerCapture(e.pointerId)}catch{}to(e);when=e.timeStamp});
  wc.addEventListener('pointermove',e=>{if(held&&e.timeStamp-when>90){when=e.timeStamp;held=e;to(e)}});for(const k of['pointerup','pointercancel'])wc.addEventListener(k,()=>held=null);
  $('map').addEventListener('keydown',e=>{if(e.key.startsWith('Arrow')){e.preventDefault();keysDown.add(e.key)}else if(e.key==='Enter'&&e.target===wc&&near1>0)$('play').click();else if(e.key==='Escape'&&!$('shut').hidden)atlas(false)});addEventListener('keyup',e=>keysDown.delete(e.key));
  $('list').addEventListener('click',e=>{const b=e.target.closest('button');if(b)drive(...stop(+b.dataset.n))});
  $('up').addEventListener('click',()=>hop(side-1));$('down').addEventListener('click',()=>hop(side+1));
- $('play').addEventListener('click',()=>{if(near1<1||flip)return;if(kept?.lv===near1){if(kept!==S)resume(kept);atlas(false);return}start(near1);atlas(false);yell()});
- $('re').addEventListener('click',()=>{if(near1<1||flip)return;start(near1);atlas(false);yell()})}
+ $('play').addEventListener('click',()=>{if(near1<1||near1>upto||flip)return;if(kept?.lv===near1){if(kept!==S)resume(kept);atlas(false);return}start(near1);atlas(false);yell()});
+ $('re').addEventListener('click',()=>{if(near1<1||near1>upto||flip)return;start(near1);atlas(false);yell()})}
