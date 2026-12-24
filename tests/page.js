@@ -11,7 +11,7 @@ async function page(name,parts,only=process.argv[2]){
   p.put=(k,ps)=>p.run(`for(const q of ${JSON.stringify(ps)})S.g[q[0]][q[1]]=make(${k});dirty=true;1`);p.at=async ps=>JSON.parse(await p.run(`JSON.stringify(${JSON.stringify(ps)}.map(q=>pos(...q)))`));
   p.swipe=async ps=>{const P=await p.at(ps);await p.mouse.move(...P[0]);await p.mouse.down();for(const q of P.slice(1))await p.mouse.move(...q,{steps:4});await p.mouse.up()};
   p.finger=async()=>{const s=await c.newCDPSession(p),send=(type,...q)=>s.send('Input.dispatchTouchEvent',{type,touchPoints:q.map(([x,y],id)=>({x,y,id}))});return{down:(...q)=>send('touchStart',...q),move:(...q)=>send('touchMove',...q),up:()=>send('touchEnd'),cancel:()=>send('touchCancel')}};
-  p.fresh=async(w=700)=>{await p.goto('http://x.test/',{waitUntil:'load'});await p.waitForTimeout(w)};await p.fresh();return p};
+  p.fresh=async(w=700)=>{await p.goto('http://x.test/',{waitUntil:'load'});await p.waitForTimeout(w);if(!o.home&&await p.vis('#home')){await p.click('#enter',{force:true});await p.waitForTimeout(400)}};await p.fresh();return p};
  await Promise.all(Object.entries(parts).filter(([k])=>!only||only.split(',').includes(k)).map(([k,f])=>f({open,ok,b,er}).catch(e=>{bad++;console.log('STOPPED',k,e.stack.slice(0,500))})));
  console.log(JSON.stringify({test:name+(only?' '+only:''),checks:n,bad,errors:er}));await b.close();process.exitCode=bad||er.length?1:0}
 module.exports={page,far,hook,FILE};

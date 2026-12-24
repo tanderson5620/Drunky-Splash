@@ -69,3 +69,9 @@ h1,#list{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(
 /* A phone held sideways: he dances beside the card. */
 @media(max-height:520px) and (min-aspect-ratio:1/1){#over section{margin:0 0 0 min(270px,34vw)}#stage{left:auto;right:calc(100% + 4px);bottom:-6px;width:min(268px,34vw);transform:none}}
 @media(max-width:350px){#row{padding:0 7px;gap:6px;grid-template-columns:minmax(0,1fr) 54px minmax(0,1fr)}#moves{width:54px}#face{width:40px;height:40px;margin-right:-15px}#goal{font-size:14px}#bac{width:58px}#side{gap:5px}#foot{padding:0 9px}.tool,#tomap{width:46px;height:46px}.tool svg{width:31px;height:31px}}
+
+/* The opening screen. */
+#home{position:fixed;inset:0;z-index:8;overflow:hidden;padding:var(--sat) 0 var(--sab);background:linear-gradient(#5fd0f4,#c9f3e6);transition:opacity .28s}#home.off{opacity:0;pointer-events:none}
+#home:focus{outline:none}#home canvas{position:absolute;pointer-events:none}#hill,#cast{inset:0;width:100%;height:100%}#sun{animation:turn 150s linear infinite}@keyframes turn{to{transform:rotate(1turn)}}
+#logo{position:absolute;overflow:visible;pointer-events:none;animation:land .75s cubic-bezier(.3,1.5,.5,1) both}@keyframes land{from{transform:translateY(-130%) rotate(-7deg)}}
+#enter{position:absolute;padding:0;border-radius:99px;font-family:"Lilita One",Outfit,sans-serif;font-weight:400;color:#fff;background:linear-gradient(#8be04a,#3a9e24);box-shadow:inset 0 3px 0 #d3ff9f99,0 0 0 4px #fff,0 6px 0 4px #22691a,0 12px 18px 4px #1a3a0666;animation:throb 1.1s ease-in-out infinite alternate}@keyframes throb{to{transform:scale(1.05)}}#enter:active{filter:brightness(.92)}#enter:focus-visible{outline-color:#4a1a06;outline-offset:6px}

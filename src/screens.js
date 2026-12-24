@@ -57,7 +57,6 @@ function show(win){tell('');if(win&&!won)record();if(!win)unbank();const n=S.lv,
   :low?`He only reached ${reached(S.blood)}${deep}. He needs ${goalText()} to ${lowest()?'forget '+FORGET[g]:'go on down'}.`:left?`He is drunk enough${lowest()?'':' to go down'}, but ${left===1?'1 obstacle is':left+' obstacles are'} still standing${deep}. All of them have to go.`:`He is drunk enough, but only ${S.rg} of ${S.rn} poops went down. The drain is still clogged.`;
  $('go').textContent=!win?'Try again':n===LAST?'Back to the map':next?'Next map':'Continue';$('go').dataset.n=win?n+1:n;$('over').hidden=false;curtain(win);$('go').focus({preventScroll:true})}
 // Somebody who opens the game for the first time is greeted by the man himself.
-function welcome(){$('oh').textContent='Drunky Splash';$('op').textContent='Swipe through cans, hearts and eyeballs to get the plumber drunk before the moves run out.';for(const k of['rate','loot','more','alt','share'])$(k).hidden=true;$('over').classList.remove('lost');$('go').textContent='Play';$('go').dataset.n=0;$('over').hidden=false;curtain(true);$('go').focus({preventScroll:true})}
 // Superpowers are earned in play. Each spends one of its kind and no move.
 const EARN='Link 7 or more to earn superpowers.',POW={wrench:{name:'Wrench',how:EARN,use:'Tap a spot to whack it and everything around it.'},flush:{name:'Flush',how:EARN,use:'Tap a piece to flush every one like it.'},pipe:{name:'Burst pipe',how:EARN,use:'Tap a spot to clear its row and its column.'},happy:{name:'Happy hour',how:EARN,use:'Tap a piece to turn every one like it into limes.'},round:{name:'One more round',how:'Win with 3 plungers to earn one more round.',use:'Tap it again for 3 extra moves.'}};
 let pow={};const stock=v=>{for(const k in POW)pow[k]=Math.max(0,Math.min(9,v?v[k]|0:1))},keepPow=()=>store('splash-pow',pow);
@@ -142,7 +141,7 @@ cv.addEventListener('pointercancel',()=>{drag=false;loosen()});
 cv.addEventListener('keydown',e=>{wake();const m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
  if(m){e.preventDefault();if(!cur||!on(...cur))cur=cells(o=>true).sort((a,b)=>Math.abs(a[0]-3)+Math.abs(a[1]-S.top-4)-Math.abs(b[0]-3)-Math.abs(b[1]-S.top-4))[0];else{let c=cur[0]+m[0],r=cur[1]+m[1];while(c>=0&&r>=S.top&&c<N&&r<S.top+ROWS&&!on(c,r)){c+=m[0];r+=m[1]}if(on(c,r))cur=[c,r]}dirty=true}
  else if(e.key===' '&&cur){e.preventDefault();if(armed==='round')arm(null);step(cur)}else if(e.key==='Enter'){if(armed&&cur)swing(cur);else fire()}else if(e.key==='Escape'){if(armed)arm(null);loosen()}});
-$('go').addEventListener('click',()=>{const n=+$('go').dataset.n;if(!n){$('over').hidden=true;act=null;wake();meet(S.lv);yell();return}if(n===S.lv){start(n);tell(tipOf(n));return}park(S.lv);atlas(true);if(!flip&&n<=LAST)drive(...stop(n))});
+$('go').addEventListener('click',()=>{const n=+$('go').dataset.n;if(n===S.lv){start(n);tell(tipOf(n));return}park(S.lv);atlas(true);if(!flip&&n<=LAST)drive(...stop(n))});
 $('mk').addEventListener('click',()=>{met+=$('mk').dataset.k;keep();if(!meet(S.lv)){wake();yell()}});
 $('more').addEventListener('click',()=>{$('over').hidden=true;busy=false;wake();if(pow.round){armed='round';arm('round')}else tell('Tap a superpower below, then a spot on the board.')});
 for(const k in POW)$(k).addEventListener('click',()=>arm(k));

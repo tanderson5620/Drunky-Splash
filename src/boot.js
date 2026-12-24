@@ -11,8 +11,8 @@ function boot(d){stock(recall('splash-pow'));const v=recall('splash-road'),lvOf=
  const fine=v=>v?.ed===30&&v.lv>=1&&v.lv<=LAST&&v.goal&&v.mv>0&&v.top>=0&&v.g?.length===N&&v.tile?.length===N&&v.tile.every((col,c)=>col.length===level(v.lv).m.length&&col.every((t,r)=>r<v.top||!!v.g[c][r]===t>=0));
  const half=recall('splash-save');kept=fine(half)?half:null;const back=fine(d?.S),now=back?d.S:kept;if(now)resume(now);else start(v?Math.min(upto,lvOf(v.lv)):upto);
  park(S.lv);const at=recall('splash-car');if(at&&isLand(at[0],at[1]))[car.x,car.y]=at;
- if(!back){if(known)atlas(true);else{$('meet').hidden=true;welcome()}}
- fit(true);const ro=new ResizeObserver(()=>fit());ro.observe(cv);later(()=>rehearse());requestAnimationFrame(tick)}
+ if(!back){if(known)atlas(true);else $('meet').hidden=true;home()}
+ fit(true);const ro=new ResizeObserver(()=>{fit();arrange()});ro.observe(cv);requestAnimationFrame(tick)}
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>busy?{}:{S});
 if(hot?.ready)hot.ready(boot);else boot(hot?.data);
