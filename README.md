@@ -2,7 +2,7 @@
 
 A comic link-and-burst puzzle for the phone. Swipe through three or more pieces alike to get the plumber drunk before the moves run out.
 
-**Play it: https://tanderson5620.github.io/Drunky-Splash/** (works once GitHub Pages is switched on for this repository: Settings, Pages, branch `main`)
+**Play it: https://tanderson5620.github.io/Drunky-Splash/**
 
 - 50 levels on one road through five maps: apprentice school, Super Plumber World, residential, union meeting, commercial
 - The tenth level of every map is the hardest, and beating it opens the next map
