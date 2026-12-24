@@ -78,7 +78,7 @@ function swing(p){if(!armed||!p||!fits(p))return;const k=armed;armed=null;tell('
 // The level in play is kept after every move, so it is there next time.
 const bank=()=>{kept=S;store('splash-save',S)},unbank=()=>{kept=null;store('splash-save')},keep=()=>store('splash-road',{lv:S.lv,top:upto,seen,met,best});
 let hush;
-function yell(){if(!$('meet').hidden)return;clearTimeout(hush);const y=$('yell');y.hidden=true;y.innerHTML='Fuck this<br>level up,<br>bro';void y.offsetWidth;y.hidden=false;hush=setTimeout(()=>{y.hidden=true;tell(tipOf(S.lv),5200)},1900)}
+function yell(){clearTimeout(hush);const y=$('yell');y.hidden=true;if(!$('meet').hidden)return;y.innerHTML='Fuck this<br>level up,<br>bro';void y.offsetWidth;y.hidden=false;hush=setTimeout(()=>{y.hidden=true;tell(tipOf(S.lv),5200)},1900)}
 const loosen=()=>{link=[];pl=null;linked.clear();marked.clear();knocks.clear();ghost();dirty=true},wipe=()=>{run++;armed=tease=won=null;idle=performance.now();busy=drag=false;loosen();parts=[];floats=[];beams=[];ghosts=[];sips=[];lvl=S.blood;cur=slide=null;view=S.top;glide();$('over').hidden=true;tell('');keep();hud()};
 // Picks up a level that was left half played.
 function resume(k){S=k;for(const col of S.g)for(const o of col)if(o)o.dy=o.v=o.q=o.qv=0;wipe();$('meet').hidden=true;if(S.mv<level(S.lv).mv||S.scr)kept=S}

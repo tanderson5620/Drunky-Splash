@@ -42,8 +42,11 @@ Open `index.html` in a browser, or serve this folder. Nothing has to be installe
 ```sh
 python3 build.py          # dist/index.html, which the tests open
 node tests/rules.js 3     # the rules alone, a few games of every level
+node tests/flow.js a      # the game by its buttons; parts a to g
+node tests/soak.js 1-50   # whole games on the real page
+node tests/roads.js 0     # the van on each map; 5 for the bridges
 ```
 
-The tests need Node and Playwright with Chromium. `tests/cost.js` and `tests/costmap.js` measure drawing speed in WebKit, the iPhone's engine.
+The tests need Node and Playwright with Chromium.
 
 A joke made by fans. Cutwater and Corona belong to their owners, who have nothing to do with it.
