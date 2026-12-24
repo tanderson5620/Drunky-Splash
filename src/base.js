@@ -3,10 +3,61 @@ let x=main,W=0,H=0,s=30,cw=50,ox=0,oy=0,link=[],pl=null,drag=false,busy=false,cu
 // cw: the side of a cell, all of them square. view: the row at the top of the board, a whole number except on the way down. HH: how tall the world is, with the rows still below the screen.
 let view=0,HH=0;
 const unit=v=>Math.max(0,Math.min(1,v)),pos=(c,r)=>[ox+cw*(c+.5),oy+cw*(r-view+.5)];
-const TIPS=['Swipe through 3 or more alike. Cans, hearts and eyes get him drunk.','Chocolate milk makes his next can link count double.','A mango link costs no move and orders two limes.','Garlic is in the way. Burst something beside it.','Link 5 or more for a shining piece. Link it again to clear a line.','Bring both rubies down to the bottom row.','Smash the holy water before it reaches 0, or it sobers him up.','Link 7 or more: it shines both ways and earns a superpower.','Hit a coffin twice. A shining heart is inside.','Bring down the rubies. The garlic is in their way.','Two hits open a coffin. One is enough for garlic.','Bring down the rubies. The coffins are in their way.','Smash the holy water first. Then the coffins.','Three rubies tonight. Clear a way down for them.'];
-const HINTS=['Webs hold pieces still. Burst something beside a web to tear it.','Clear every web and get him drunk. You need both to win.','A headstone takes three hits. Burst pieces right beside it.','A shining piece hits every obstacle on its line.','Each piece you burst beside a keg knocks 1 off its number.','Tear the webs, then burst whatever is beside the kegs.','Thorns spread after a move unless you cut one. Burst beside them.','Get to the thorns first. The headstones can wait.','A keg that blows up takes the headstones around it too.','The webs hold the thorns in. Once they are torn, be quick.','One huge keg. Every piece you burst beside it counts.','Cut the thorns first, then go for the kegs.'];
-const needs=o=>o.web?HINTS[0]:o.k===STONE?`This headstone needs ${['','one more hit','two more hits','three hits'][o.hp]}. Burst pieces beside it.`:o.k===KEG?`Burst ${o.t} more piece${o.t===1?'':'s'} beside this keg to blow it up.`:o.k===THORN?HINTS[6]:o.k===GARLIC?TIPS[3]:o.k===COFFIN?TIPS[8]:o.k===FLASK?TIPS[6]:o.k===RUBY?'Clear the pieces under the ruby. It has to reach the bottom row.':'';
-const tipOf=n=>land(n)>1?orders():isle(n)?HINTS[(num(n)-1)%HINTS.length]:TIPS[(n-1)%TIPS.length];
+// One line for each level, shown as it begins. A level that goes down says what its screen asks for instead.
+const TIPS=[
+'Swipe through 3 or more alike. Cans, hearts and eyes get him drunk.',
+'Link Coronas and his next Cutwater link counts double.',
+'Webs hold pieces still. Burst something beside a web to tear it.',
+'A mango link costs no move and orders two limes.',
+'',
+'Toilet paper is in the way. Burst something beside it.',
+'A toilet takes three hits. Burst pieces right beside it.',
+'Clear the clog: get both poops down to the drains.',
+'Link 5 or more for a shining piece. Link it again to clear a line.',
+'Final exam: webs, toilets and toilet paper. A shining piece hits its whole line.',
+'Link 7 or more: it shines both ways and earns a superpower.',
+'Each piece you burst beside a keg knocks 1 off its number.',
+'Smash the coffee before it reaches 0, or it sobers him up.',
+'',
+'Superpowers cost no move. Tap one, then a spot on the board.',
+'Tear the webs first, then go for the toilets.',
+'Hit a toolbox twice. A shining heart is inside.',
+'',
+'Tear the webs, then burst whatever is beside the kegs.',
+'The castle has four kegs. One that blows up takes everything around it.',
+'Clear the pieces under a poop and it drops.',
+'Thorns spread after a move unless you cut one. Burst beside them.',
+'One hit beside each roll of toilet paper is enough.',
+'',
+'The clog sits behind the toilet paper. Clear a way down for it.',
+'A keg that blows up takes the toilets around it too.',
+'Cut the thorns early, before they take over.',
+'',
+'Get to the thorns first. The toilets can wait.',
+'',
+'Two hits open a toolbox. One is enough for toilet paper.',
+'A piece that bursts between two kegs counts for both.',
+'',
+'The toolboxes are in the way of the clog. Open them to let it down.',
+'The webs hold the thorns in. Once they are torn, be quick.',
+'Smash the coffee first. Then clear the clog.',
+'One huge keg. Every piece you burst beside it counts.',
+'',
+'A shining piece hits every toilet on its line.',
+'The vote: coffee first, then the thorns.',
+'Smash the coffee first. Then the toolboxes.',
+'Cut the thorns first, then go for the kegs.',
+'',
+'Three poops in the pipes. Clear a way down for them.',
+'Tear the webs off the kegs first, then blow them up.',
+'',
+'Smash the coffee first. Then bring down the clog.',
+'',
+'Thorns first, then the kegs. The toilets can wait.',
+''];
+const needs=o=>o.web?TIPS[2]:o.k===TOILET?`This toilet needs ${['','one more hit','two more hits','three hits'][o.hp]}. Burst pieces beside it.`:o.k===KEG?`Burst ${o.t} more piece${o.t===1?'':'s'} beside this keg to blow it up.`:o.k===THORN?TIPS[21]:o.k===ROLL?TIPS[5]:o.k===BOX?TIPS[16]:o.k===COFFEE?TIPS[12]:o.k===POOP?'Clear the pieces under the poop. It has to get down to the drain.':'';
+const tipOf=n=>TIPS[n-1]||orders();
+const hash=n=>{const q=Math.sin(n*91.7+4.7)*43758.5;return q-Math.floor(q)};
 
 const el=(a,b,rx,ry,f,rot=0)=>{x.beginPath();x.ellipse(a,b,rx,ry,rot,0,7);x.fillStyle=f;x.fill()};
 const P=(d,f,line,w=5)=>{const p=new Path2D(d);if(f){x.fillStyle=f;x.fill(p)}if(line){x.strokeStyle=line;x.lineWidth=w;x.lineJoin=x.lineCap='round';x.stroke(p)}};

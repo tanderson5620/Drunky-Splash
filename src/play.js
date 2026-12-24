@@ -19,11 +19,13 @@ let beams=[],ghosts=[],sips=[],lvl=0,cup=[0,0],gulped=0;
 // Drawing angles for a shining piece's line: column, row.
 const TURN={0:0,3:Math.PI/2};
 // Which picture a piece wears. Links that would knock a keg show its number as it will be.
-const wears=o=>o.k===STONE?17-o.hp:o.k===THORN?18+(o.u*3|0):o.k===COFFIN&&o.hp<2?12:drink(o.k)&&S.mud?'mud'+o.k:o.k;
+const wears=o=>o.k===TOILET?17-o.hp:o.k===THORN?18+(o.u*3|0):o.k===BOX&&o.hp<2?12:cutwater(o.k)&&S.rita?'rita'+o.k:o.k;
 let knocks=new Map(),marked=new Set(),linked=new Set();
 // Every piece stands upright on the foot of its cell, all of them the same size. q: how far it is squashed (below 0: stretched).
 function piece(o,c,r,now,touched){o.u??=Math.random();const[a,b]=pos(c,r),y=b+o.dy*cw;if(y<-cw||y>H+cw)return;
  const q=o.q||0,pop=o.pop||0,bud=o.nu>0?o.k===THORN?-o.nu*o.nu:.3*o.nu*o.nu:0,z=(1+.3*pop)*(1+bud)*(touched?1.04:1),sx=z*(1+.34*q),sy=z*(1-q),X=a+(o.k===KEG&&o.t<4&&!calm?s*.03*Math.sin(now/28):0),Y=y+cw*.42*(z-sy),name=wears(o),fade=1-pop*pop;
+ // Flushed: round and round, and down the drain.
+ if(o.k===POOP&&pop){const u=1-pop;x.save();x.beginPath();x.rect(a-cw,b-cw*2,cw*2,cw*2.560);x.clip();x.translate(a,b+cw*.62*pop*pop);x.rotate(pop*pop*9);stamp(name,0,0,.35+.65*u,.35+.65*u);x.restore();return}
  if(o.nu>0){x.globalAlpha=o.nu;stamp('flare',X,Y,1.500-.7*o.nu);x.globalAlpha=1}
  x.globalAlpha=fade;
  if(o.w!=null){const t=calm?.6:.5+.5*Math.sin(now/260+o.u*9);x.globalAlpha=fade*(.78+.22*t);stamp('halo',X,Y,1,1,calm?0:now/2400+o.u*6);x.globalAlpha=fade;for(const w of ways(o.w))stamp('ray',X,Y,1,.86+.2*t,TURN[w]);
@@ -31,7 +33,7 @@ function piece(o,c,r,now,touched){o.u??=Math.random();const[a,b]=pos(c,r),y=b+o.
  if(touched){stamp('a'+name,X,Y,sx,sy);x.globalAlpha=1;return}
  if(marked.has(key([c,r]))&&!loose(o)){const p=rims[name];if(p)put(p,X-p.r*sx,Y-p.r*sy,p.r*2*sx,p.r*2*sy)}
  stamp(name,X,Y,sx,sy);if(o.web)stamp(WEB,a,b,1.04,1.04);
- const n=o.k===KEG?o.t-(knocks.get(key([c,r]))||0):o.k===FLASK?o.t:null;if(n!=null&&!pop){const hot=o.k===FLASK?o.t<3:n<o.t;x.font=`600 ${s*(o.k===FLASK?.72:n>9?.76:.88)}px Outfit,sans-serif`;x.textAlign='center';x.lineJoin='round';x.lineWidth=s*.2;x.strokeStyle=o.k===FLASK?hot?'#a80020':'#0f4766':'#3d1804';x.strokeText(Math.max(0,n),X,Y+s*.46);x.fillStyle=hot&&o.k===KEG?'#ffe14a':'#fff';x.fillText(Math.max(0,n),X,Y+s*.46)}
+ const n=o.k===KEG?o.t-(knocks.get(key([c,r]))||0):o.k===COFFEE?o.t:null;if(n!=null&&!pop){const hot=o.k===COFFEE?o.t<3:n<o.t;x.font=`600 ${s*(o.k===COFFEE?.72:n>9?.76:.88)}px Outfit,sans-serif`;x.textAlign='center';x.lineJoin='round';x.lineWidth=s*.2;x.strokeStyle=o.k===COFFEE&&hot?'#c40022':'#3d1804';x.strokeText(Math.max(0,n),X,Y+s*.46);x.fillStyle=hot&&o.k===KEG?'#ffe14a':'#fff';x.fillText(Math.max(0,n),X,Y+s*.46)}
  x.globalAlpha=1}
 function draw(){if(!painted||!dressed())return;const now=performance.now(),k=cv.width/W,top=[],still=[];
  x.setTransform(k,0,0,k,0,0);x.clearRect(0,0,W,H);if(shake>.3)x.translate(Math.sin(now/19)*shake*.3,Math.cos(now/27)*shake*.3);
@@ -67,6 +69,7 @@ const glide=()=>{$('scene').style.transform=view?`translateY(${-view*cw}px)`:''}
 // One spring for every wobble: quick to give, slow to settle, about four swings a second.
 const SPRING=590,DRAG=8,nudge=(o,v)=>{if(o&&!calm)o.qv=(o.qv||0)+v};
 function tick(t){const d=Math.min(.033,(t-last)/1000);last=t;if(jobs.length)jobs.shift()();if(!$('map').hidden){roam(d,t);requestAnimationFrame(tick);return}
+ if(!$('over').hidden)perform(t);
  if(!busy&&!drag&&!armed&&!cur&&$('over').hidden&&$('meet').hidden){if(!tease&&t-idle>7000){tease=hint();teaseAt=t;tease?.forEach((p,i)=>setTimeout(()=>{if(tease&&at(p)){nudge(at(p),4.2);dirty=true}},i*110))}else if(tease&&t-teaseAt>1500){tease=null;idle=t-4500}}else if(!tease)idle=t;
  if(slide){slide.t+=d;const u=unit(slide.t/slide.T),was=view;slide.e=u<.5?4*u*u*u:1-(2-2*u)**3/2;view=slide.from+(S.top-slide.from)*slide.e;const y=(view-was)*cw;for(const p of parts)p.y-=y;glide();dirty=true;if(u>=1){const f=slide.then;slide=null;f()}}
  let live=dirty||link.length>0||shake>.3||parts.length>0;
@@ -75,7 +78,7 @@ function tick(t){const d=Math.min(.033,(t-last)/1000);last=t;if(jobs.length)jobs
   if(o.dy||o.v){live=true;if(o.wait>0){o.wait-=d;continue}o.v=Math.min(26,o.v+78*d);o.dy+=o.v*d;if(o.dy>=0){o.dy=0;o.qv=(o.qv||0)+Math.min(5.500,o.v*.42);o.v=0}}
   let q=o.q||0,y=o.qv||0;const to=o.dy?-Math.min(.12,o.v*.008):0;if(!q&&!y&&!to)continue;live=true;for(let n=Math.max(1,Math.ceil(d*240)),h=d/n;n--;){y+=((to-q)*SPRING-y*DRAG)*h;q+=y*h}
   if(!to&&Math.abs(q)<.004&&Math.abs(y)<.08)q=y=0;o.q=Math.max(-.3,Math.min(.42,q));o.qv=y}
- for(const o of floats){live=true;o.t-=d}floats=floats.filter(o=>o.t>0);for(const m of beams){live=true;m.t-=d}beams=beams.filter(m=>m.t>0);for(const g of ghosts){live=true;if(g.wait>0)g.wait-=d;else g.o.pop+=d/.15}ghosts=ghosts.filter(g=>g.o.pop<1);
+ for(const o of floats){live=true;o.t-=d}floats=floats.filter(o=>o.t>0);for(const m of beams){live=true;m.t-=d}beams=beams.filter(m=>m.t>0);for(const g of ghosts){live=true;if(g.wait>0)g.wait-=d;else g.o.pop+=d/(g.o.k===POOP?.62:.15)}ghosts=ghosts.filter(g=>g.o.pop<1);
  for(const p of parts){const k=Math.exp(-6*d);p.u*=k;p.v*=k;if(p.g)p.v+=p.g*d;p.x+=p.u*d;if(p.w){p.a+=p.w*d;p.w*=k}p.y+=p.v*d;p.t-=d;if(!p.sp&&p.t<.15)p.z*=1-6*d}
  parts=parts.filter(p=>p.t>0);shake*=.88;
  // What he drinks shows on the bar when it reaches him.

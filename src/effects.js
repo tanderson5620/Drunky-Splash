@@ -11,9 +11,11 @@ const chime=big=>{const C=1046.5,E=1318.5,G=1568;for(const[f,at]of big?[[C,0],[E
 function plop(i){tone('sine',300+i*26,760+i*60,0,.075,.34);if(!sound||!ac)return;try{const c=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();c.buffer=noise(.05,3);f.type='lowpass';f.frequency.value=1500+i*120;g.gain.value=.36;c.connect(f).connect(g).connect(out());c.start()}catch{}}
 function hiss(vol=.1){if(!sound||!ac)return;try{const c=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();c.buffer=noise(.3,2);f.type='highpass';f.frequency.value=3200;g.gain.value=vol;c.connect(f).connect(g).connect(out());c.start()}catch{}}
 const knock=()=>{tone('square',170,60,0,.12,.14);tone('triangle',95,50,.03,.2,.3)};
-// Two heartbeats after each of the last moves; a minor organ run when he has had enough.
+// Two heartbeats after each of the last moves; a cheer from the whole bar when he has had enough.
 const thump=()=>{for(const d of[.35,1])for(const[o,v]of[[0,.4],[.17,.26]])tone('triangle',92,48,d+o,.16,v)};
-const chord=()=>[146.8,174.6,220,293.7,349.2].forEach((f,i)=>{tone('sawtooth',f,f*.999,i*.11,1.1,.05);tone('triangle',f*2,f*1.998,i*.11,1.1,.05)});
+const chord=()=>{[392,523.25,659.25].forEach((f,i)=>{tone('square',f,f,i*.1,.13,.045);tone('triangle',f,f,i*.1,.2,.14)});for(const f of[523.25,659.25,784,1046.5]){tone('square',f,f*.999,.32,.6,.03);tone('triangle',f,f,.32,.9,.09)}};
+// Water on its way down: a rush that sinks and a last few gulps from the pipe.
+function flushed(){[300,250,210,170,140].forEach((f,i)=>tone('sine',f,f*.42,.34+i*.095,.09,.26));if(!sound||!ac)return;try{const t=ac.currentTime,c=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();c.buffer=noise(1,1);f.type='lowpass';f.frequency.setValueAtTime(3400,t);f.frequency.exponentialRampToValueAtTime(260,t+.85);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.3,t+.06);g.gain.exponentialRampToValueAtTime(.0001,t+.95);c.connect(f).connect(g).connect(out());c.start()}catch{}}
 
 // Everything a burst throws is painted once, small, on one sheet and flung about as pictures.
 const BIT=48,bitC=canvas(BIT*12,BIT*12),bitG=bitC.getContext('2d'),bitAt=new Map();
@@ -30,32 +32,33 @@ lime(){el(0,0,17,17,'#5fa82c');el(0,0,14.500,14.500,'#f5ffd9');for(let i=0;i<7;i
 silk(f,l,v){for(const[w,c]of[[5,l],[2.600,f]]){x.beginPath();x.moveTo(-17,v*4-4);x.quadraticCurveTo(-5,-14+v*6,2,1);x.quadraticCurveTo(8,13-v*5,17,3-v*4);x.moveTo(2,1);x.lineTo(5+v*3,-13);x.lineWidth=w;x.lineCap='round';x.strokeStyle=c;x.stroke()}},
 leaf(f,l){x.beginPath();x.moveTo(-17,0);x.quadraticCurveTo(-3,-14,17,0);x.quadraticCurveTo(-3,14,-17,0);x.closePath();x.lineWidth=3;x.lineJoin='round';x.strokeStyle=l;x.stroke();x.fillStyle=f;x.fill();x.beginPath();x.moveTo(-12,0);x.lineTo(12,0);x.lineWidth=2;x.strokeStyle='rgba(255,255,255,.55)';x.stroke()},
 hoop(){for(const[w,f]of[[8,'#26313b'],[4.500,'#a9bccd']]){x.beginPath();x.ellipse(0,0,17,9,0,0,7);x.lineWidth=w;x.strokeStyle=f;x.stroke()}},
-cap(){x.beginPath();x.roundRect(-17,-9.500,34,19,4.500);x.lineWidth=3;x.strokeStyle='#0a3a99';x.stroke();x.fillStyle='#1c86ff';x.fill();el(-6,-4,7,2.500,'rgba(255,255,255,.75)');for(let i=-1;i<3;i++)x.fillStyle='rgba(0,20,90,.35)',x.fillRect(i*7-3,0,2,8)},
+crown(){P('M-15 11L-18-7L-9-1L-6-13L0-3L6-13L9-1L18-7L15 11Q0 15-15 11z','#ffc524','#8a5600',4);P('M-13 7Q0 10 13 7','','#fff1b0',2.500);el(0,3,2.600,2.600,'#fff7d6')},
 iris(){el(0,0,17,17,'#0b3f86');el(0,0,14.500,14.500,'#38b4f5');el(0,0,7,7,'#0a0a1c');el(-5,-5,4,3.500,'#fff')}};
 function bit(kind,f='',l='',v=0){const id=kind+f+l+v;let i=bitAt.get(id);if(i==null){i=bitAt.size;if(i>143)return 0;bitAt.set(id,i);const was=x;x=bitG;x.save();x.translate((i%12+.5)*BIT,((i/12|0)+.5)*BIT);x.clearRect(-BIT/2,-BIT/2,BIT,BIT);BITS[kind](f,l,v);x.restore();x=was}return i}
 const three=(kind,fs,l)=>fs.map((f,i)=>bit(kind,f,l,i));
 // What flies when a piece goes: its own goo as a ring of round drops (colours, shine), and one or two bits of the thing itself: pictures, how many, size, extra size at random, speed, life, pull of the ground, kick upwards.
-const GOOS={0:'gore',1:'goo',[CAN]:'lime',[MANGO]:'mango',[GRAPE]:'grape',[MILK]:'choc'};
-const RING={0:[['#f5213c','#c40a26'],'#ffb0a6'],1:[['#ff7f98','#ff5f7c'],'#fff0f2'],[CAN]:[['#7fe01a','#b9f53a'],'#f8ffd0'],[MANGO]:[['#ffa011','#ffc83a'],'#fff3b8'],[GRAPE]:[['#9238ea','#b66bff'],'#f3e2ff'],[MILK]:[['#96501a','#b8682a'],'#f0c090']};
+const GOOS={0:'gore',1:'goo',[CAN]:'lime',[MANGO]:'mango',[GRAPE]:'grape',[CORONA]:'corona'};
+const RING={0:[['#f5213c','#c40a26'],'#ffb0a6'],1:[['#ff7f98','#ff5f7c'],'#fff0f2'],[CAN]:[['#7fe01a','#b9f53a'],'#f8ffd0'],[MANGO]:[['#ffa011','#ffc83a'],'#fff3b8'],[GRAPE]:[['#9238ea','#b66bff'],'#f3e2ff'],[CORONA]:[['#ffd43a','#fff0a8'],'#ffffff']};
 const SPILL={
 0:()=>[[three('scrap',['#e0303f','#a80a1c','#ff8a7a'],'#6b0620'),2,.13,.08,9,.5,22,6]],
 1:()=>[[[bit('iris')],1,.27,0,6,.65,24,8]],
 [CAN]:()=>[[[bit('lime')],1,.3,0,7,.7,26,11],[three('foam',['#d6fb5a','#a9ea2c','#f7ffd0'],'#5f9a12'),2,.06,.06,6,.55,-6,5]],
-[MILK]:()=>[[[bit('cap')],1,.25,0,5,.7,28,13],[three('drop',['#7a3f1d','#a3602f','#552409']),2,.09,.07,6,.55,28,10]],
+[CORONA]:()=>[[[bit('crown')],1,.27,0,7,.7,26,11],[three('foam',['#fffdf0','#ffe89a','#ffd43a'],'#b98412'),2,.08,.07,6,.6,-6,5]],
 [GRAPE]:()=>[[[bit('grape')],2,.17,.08,8,.7,26,11],[three('foam',['#e3c8ff','#c48bff','#ffffff'],'#6420ab'),1,.06,.06,6,.55,-6,5]],
 [MANGO]:()=>[[[bit('mango')],1,.3,0,7,.7,26,11],[three('foam',['#ffd45c','#ffb01f','#fff3c4'],'#b65c00'),2,.06,.06,6,.55,-6,5]]};
 const wreck=(cols,l,n=9)=>[[three('chip',cols,l),n,.13,.15,14,.65,14]];
 function spray(p,list,much=1){if(calm)return;const[a,b]=pos(...p);for(const[is,n,z,dz,v,t,g=0,up=0]of list)for(let i=Math.round(n*much);i--&&parts.length<260;){const q=Math.random()*6.283,w=v*s*(.4+.9*Math.random());parts.push({i:is[i%is.length],x:a+Math.cos(q)*s*.3,y:b+Math.sin(q)*s*.3,u:Math.cos(q)*w,v:Math.sin(q)*w-up*s,z:s*(z+Math.random()*dz),t:t*(.75+.5*Math.random()),g:g*s,a:q,w:(Math.random()-.5)*(v<12?8:18)})}}
-const SILK=()=>[[three('silk',['#ffffff','#e6eaff'],'#6a5b9c'),8,.16,.12,10,.75,7,3]],ROCK=()=>[[three('chip',['#e8eef3','#b4bfca','#7f8d9b'],'#3f4b57'),9,.11,.14,12,.65,26,7]],LEAF=()=>[[three('leaf',['#22994f','#5fd487','#86306a'],'#0b2f1a'),7,.13,.1,11,.8,12,5],[three('dot',['#ff9cc6','#ffd0e4'],'#ffffff'),4,.08,.05,9,.7,10,5]],
+const SILK=()=>[[three('silk',['#ffffff','#e6eaff'],'#6a5b9c'),8,.16,.12,10,.75,7,3]],WATER=()=>[three('foam',['#4ec8ff','#a8e6ff','#ffffff'],'#0b5f9a'),6,.07,.08,9,.65,24,9],CHINA=()=>[[three('chip',['#ffffff','#dbe8f4','#a9c0d8'],'#3d5670'),8,.11,.14,12,.65,26,7],WATER()],DRAIN=()=>[WATER(),[three('dot',['#4ec8ff','#a8e6ff'],'#ffffff'),8,.05,.05,8,.5,18,10]],LEAF=()=>[[three('leaf',['#22994f','#5fd487','#86306a'],'#0b2f1a'),7,.13,.1,11,.8,12,5],[three('dot',['#ff9cc6','#ffd0e4'],'#ffffff'),4,.08,.05,9,.7,10,5]],
  BEER=()=>[[three('chip',['#c0701f','#8a4a16','#ffcf8c'],'#4d2206'),10,.17,.16,19,.9,26,11],[three('foam',['#fff8dc','#ffe08a','#ffc21f'],'#c98a1a'),20,.08,.12,17,.85,12,6],[[bit('hoop')],2,.38,.04,11,1,30,14]];
-const CHIPS=[[['#939ec6','#39415e','#ffc02e'],'#0b0d18'],[['#d8fffb','#3fd6e2','#ffffff'],'#04727f'],[['#ffffff','#c6f53a','#10b83f'],'#08561f'],[['#ffc4ee','#ff109c','#ff74cb'],'#75004f'],[['#ffffff','#f4f1e2','#a4d64a'],'#6f7347']],[WOOD,GLASS,TIN,GEM,CLOVE]=CHIPS.map(c=>()=>wreck(...c));
+const CHIPS=[[['#cfd6de','#7b8491','#ff8a1c'],'#1a1e25'],[['#e6f7fd','#8a4a1c','#ffffff'],'#3a1a08'],[['#ffffff','#c6f53a','#10b83f'],'#08561f'],[['#ffffff','#e6eef7','#ffffff'],'#8fa7c0']],[STEEL,GLASS,TIN,PAPER]=CHIPS.map(c=>()=>wreck(...c));
 // A keg going up: one great splash of beer, staves and hoops flying.
 function boom(p){tone('sine',165,34,0,.55,.5);tone('triangle',88,30,.02,.6,.4);tone('square',70,32,0,.3,.12);hiss(.16);const[a,b]=pos(...p);if(calm)return;shake=14;for(const[z,t]of[[3.300,.7],[2.300,.52]])parts.push({sp:'beer'+(Math.random()*3|0),hz:'beerz',x:a,y:b,u:0,v:0,z,t,T:t,a:Math.random()*6.283});spray(p,BEER())}
 // One hit on an obstacle that takes several, or a web that tears.
 function strike(p,i=0){const o=at(p),at2=i*.035;if(!o)return;if(o.web){spray(p,SILK());if(!calm)ghosts.push({p,o:{k:WEB,pop:0,dy:0,u:.5}});tone('sawtooth',900+i*60,2600,at2,.09,.05);tone('triangle',1250+i*90,1900,at2+.03,.12,.1)}
- else if(o.k===STONE){const last=o.hp<2;spray(p,ROCK(),last?1.700:.8);nudge(o,3);tone('square',230,80,at2,.1,.13);tone('triangle',130,52,at2,.2,.36);
-  if(last){tone('sine',330,640,.1,.45,.12);tone('sine',640,430,.55,.4,.08);if(!calm){const[a,b]=pos(...p);shake=Math.max(shake,5);parts.push({sp:'boo',x:a,y:b-s*.2,u:0,v:-s*10,z:1.500,t:1.500,T:1.500,a:0})}}}
- else{spray(p,WOOD());nudge(o,3);knock()}
+ // The last hit on a toilet lets out what sat in it, with a squeak.
+ else if(o.k===TOILET){const last=o.hp<2;spray(p,CHINA(),last?1.500:.8);nudge(o,3);tone('triangle',1900,820,at2,.09,.2);tone('square',300,90,at2,.09,.1);tone('triangle',150,60,at2,.17,.3);
+  if(last){tone('square',620,1500,.12,.07,.09);tone('square',1500,900,.2,.09,.08);if(!calm){const[a,b]=pos(...p);shake=Math.max(shake,5);parts.push({sp:'duck',x:a,y:b-s*.2,u:0,v:-s*10,z:1.150,t:1.500,T:1.500,a:0})}}}
+ else{spray(p,STEEL());nudge(o,3);knock()}
  crack(p)}
 // A piece goes: its goo bursts open where it was, drops fly out in a ring and a bit of it hops up and falls.
 function smash(p,o,n){if(!o||calm)return;const k=o.k,L=SPILL[k];if(!L)return;const[a,b]=pos(...p),sp=GOOS[k],[cols,hi]=RING[k],turn=Math.random()*6.283,m=8;
@@ -64,8 +67,8 @@ function smash(p,o,n){if(!o||calm)return;const k=o.k,L=SPILL[k];if(!L)return;con
  spray(p,L())}
 // Whatever bursts into goo is simply gone. The rest swells and fades.
 const vanish=(p,o)=>{if(o&&!calm&&!GOOS[o.k]){o.pop=0;ghosts.push({o,p})}};
-// A drop on its way up to the Count, and how much blood alcohol it brings him.
+// A drop on its way up to him, and how much blood alcohol it brings.
 function sip(p,k,v){const[a,b]=pos(...p),[cols,hi]=RING[k]||RING[0];sips.push({x:a,y:b,mx:(a+cup[0])/2+(a<cup[0]+W*.3?1:-.3)*W*.22*(.5+Math.random()),my:Math.min(b,H*.45)-cw*(1+Math.random()),t:-.06,T:.44+.1*Math.random()+.12*(b/H),i:bit('dot',cols[0],hi),v})}
 let gulpAt=0;
 function gulp(){const f=$('face'),now=performance.now();if(now-gulpAt<95)return;gulpAt=now;f.classList.remove('gulp');void f.getBoundingClientRect();f.classList.add('gulp');tone('sine',150,260,0,.06,.15);tone('sine',250,130,.05,.07,.12)}
-function primeBits(){for(const k in RING)for(const c of RING[k][0])bit('dot',c,RING[k][1]);for(const k in SPILL)SPILL[k]();for(const c of CHIPS)three('chip',...c);for(const f of[SILK,ROCK,LEAF,BEER])f()}
+function primeBits(){for(const k in RING)for(const c of RING[k][0])bit('dot',c,RING[k][1]);for(const k in SPILL)SPILL[k]();for(const c of CHIPS)three('chip',...c);for(const f of[SILK,CHINA,LEAF,BEER,DRAIN])f()}
