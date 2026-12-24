@@ -32,6 +32,7 @@ Open `index.html` in a browser, or serve this folder. Nothing has to be installe
 | `src/screens.js` | The bars, cards, power-ups, saving and the finger |
 | `src/map.js` | The road and the five maps |
 | `src/boot.js` | Starting up, and taking over progress from older versions |
+| `web/` | The preview picture for shared links and the home screen icon, painted by `tools/cover.js` |
 | `build.py` | Folds it all into one page, `dist/index.html`, for places that take a single file |
 | `tests/` | Plays the built page in a real browser and checks it |
 | `tools/` | Test players for balancing levels, and picture takers |

@@ -1,0 +1,21 @@
+// cover.js : paints the pictures a shared link and a home screen need, from the game's own drawings, into web/. Run it again whenever he, his van or the cans change.
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path');const R=path.join(__dirname,'..'),OUT=path.join(R,'web');
+(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:400,height:700}});p.on('pageerror',e=>console.log('page error',e.message));
+const src=fs.readFileSync(path.join(R,'dist/index.html'),'utf8').replace('const hot=window.claude','window.T={run(c){return eval(c)}};const hot=window.claude');
+await p.route('http://x.test/',r=>r.fulfill({contentType:'text/html',body:src}));await p.goto('http://x.test/',{waitUntil:'load'});await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(500);
+const paint=(w,h,q,type,code)=>p.evaluate(([w,h,q,type,code])=>T.run(`(()=>{const c=canvas(${w}*${q},${h}*${q}),was=x;x=c.getContext('2d');x.scale(${q},${q});const w=${w},h=${h},g=x;${code};x=was;const o=canvas(${w},${h}),y=o.getContext('2d');y.imageSmoothingQuality='high';y.drawImage(c,0,0,${w},${h});return o.toDataURL('${type}',.88)})()`),[w,h,q,type,code]);
+const save=async(name,...a)=>{const u=await paint(...a),d=Buffer.from(u.slice(u.indexOf(',')+1),'base64');fs.writeFileSync(path.join(OUT,name),d);console.log(name,a[0]+'x'+a[1],Math.round(d.length/1024)+' KB')};
+// a hill of grass under a warm sky of rays, which every picture stands on
+const ground=(cx,cy,hill)=>`{const s=g.createLinearGradient(0,0,0,h);s.addColorStop(0,'#5fd0f4');s.addColorStop(1,'#c9f3e6');g.fillStyle=s;g.fillRect(0,0,w,h);const R=Math.hypot(w,h);for(let i=0;i<18;i++){g.beginPath();g.moveTo(${cx},${cy});g.arc(${cx},${cy},R,i*.34907+.1,i*.34907+.27453);g.fillStyle='rgba(255,250,196,.42)';g.fill()}const l=g.createRadialGradient(${cx},${cy},0,${cx},${cy},h*.62);l.addColorStop(0,'rgba(255,248,190,.95)');l.addColorStop(1,'rgba(255,248,190,0)');g.fillStyle=l;g.fillRect(0,0,w,h);
+g.beginPath();g.moveTo(-30,${hill}+h*.03);g.quadraticCurveTo(w*.5,${hill}-h*.07,w+30,${hill}+h*.03);g.lineTo(w+30,h+30);g.lineTo(-30,h+30);g.closePath();const t=g.createLinearGradient(0,${hill}-h*.05,0,h);t.addColorStop(0,'#9be54a');t.addColorStop(.2,'#6fce33');t.addColorStop(1,'#3f9d22');g.fillStyle=t;g.fill();g.lineWidth=h*.012;g.strokeStyle='#c5f97c';g.stroke()}`;
+const at=(X,Y,z,code,t=0)=>`g.save();g.translate(${X},${Y});g.rotate(${t});g.scale(${z},${z});${code};g.restore();`,edged=(X,Y,z,code,t=0)=>`{const n=140,k=${z}*2,c=canvas(n*k,n*k),e=canvas(n*k,n*k),was=x;x=c.getContext('2d');x.scale(k,k);x.translate(n/2,n/2);${code};x=was;const y=e.getContext('2d');for(let i=0;i<24;i++)y.drawImage(c,Math.cos(i*.2618)*5*k,Math.sin(i*.2618)*5*k);y.globalCompositeOperation='source-in';y.fillStyle='#fff';y.fillRect(0,0,n*k,n*k);g.save();g.translate(${X},${Y});g.rotate(${t});for(const v of[e,c])g.drawImage(v,-n*${z}/2,-n*${z}/2,n*${z},n*${z});g.restore()}`;
+const shade=(X,Y,a,b)=>`g.fillStyle='rgba(20,60,10,.3)';g.beginPath();g.ellipse(${X},${Y},${a},${b},0,0,7);g.fill();`;
+const van=(X,Y,z)=>shade(X+6*z,Y,106*z,9*z)+at(X,Y,z,`vanBody(1);for(const a of[-60,62]){x.save();x.translate(a,-17.5);wheel();x.restore()}`);
+await save('preview.jpg',1200,630,2,'image/jpeg',ground(850,330,470)+van(300,590,1.72)
+ +edged(560,140,1.05,'ART[2]()',-.16)+edged(1120,160,1.02,'ART[4]()',.16)+edged(1016,556,1,'ART[POOP]()',.08)+edged(1128,480,1.08,'ART[1]()',.1)+edged(590,512,1.08,'ART[0]()',-.1)
+ +shade(850,592,140,16)+at(850,586,2.24,`figure(g,griddy(4.12),2.24*2)`)
+ +`g.textAlign='left';g.lineJoin='round';g.font='132px "Lilita One"';for(const[i,t]of['Drunky','Splash'].entries()){const X=56,Y=150+i*120;g.lineWidth=26;g.strokeStyle='#4a1a06';g.strokeText(t,X,Y+5);g.lineWidth=13;g.strokeStyle='#fff';g.strokeText(t,X,Y);const f=g.createLinearGradient(0,Y-95,0,Y);f.addColorStop(0,'#ff6a4a');f.addColorStop(1,'#d8161c');g.fillStyle=f;g.fillText(t,X,Y)}`);
+const face=(w,z)=>ground(w/2,w*.45,w*.82)+at(w*(.5-.13*z),w*(.5+.09*z),w/118*z,`x.save();x.translate(47,6);x.rotate(3.42);BODY.plunger();x.rotate(-3.42);BODY.fist();x.restore();noggin(1)`);
+await save('icon-180.png',180,180,3,'image/png',face(180,.94));
+await save('icon-512.png',512,512,2,'image/png',face(512,.8));
+await b.close()})().catch(e=>{console.log('FAIL',e.message.slice(0,800));process.exit(1)});

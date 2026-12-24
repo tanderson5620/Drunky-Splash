@@ -14,6 +14,8 @@ ROOT = pathlib.Path(__file__).resolve().parent
 
 def build() -> str:
     page = (ROOT / "index.html").read_text()
+    # The tags for shared links and home screens only make sense on a site of its own.
+    page = re.sub(r"<!-- web:.*?<!-- /web -->\n", "", page, flags=re.S)
     css = (ROOT / "src/style.css").read_text()
     names = re.findall(r'<script src="(src/[\w-]+\.js)"></script>\n', page)
     # One block around all of it, so that nothing leaks out of the page it is put in.

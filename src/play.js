@@ -92,6 +92,6 @@ function fit(go){const b=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRati
  W=b.width;H=b.height;cv.width=Math.round(W*d);cv.height=Math.round(H*d);
  // square cells, as large as the width allows, with lawn above and below
  const over=$('moves').getBoundingClientRect().bottom,under=$('dock').firstElementChild.getBoundingClientRect().top-5,room=under-over;cw=Math.min(W/7.7,(room-22)/ROWS,80);s=cw/1.62;ox=(W-N*cw)/2+cw*.03;oy=over+(room-ROWS*cw)*.48+3;floats=[];
- const f=$('face').getBoundingClientRect();cup=[f.left+f.width/2,f.top+f.height*.7];bakeAll();if($('map').hidden)ready();else later(ready)}
+ const f=$('face').getBoundingClientRect();cup=[f.left+f.width*.33,f.top+f.height*.78];bakeAll();if($('map').hidden)ready();else later(ready)}
 // All the board needs before it is shown.
 function ready(){if(!W)return;must();HH=H+(S.tile[0].length-ROWS)*cw;scenery();dirty=true;draw()}
