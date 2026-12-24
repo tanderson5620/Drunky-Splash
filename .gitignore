@@ -1,0 +1,7 @@
+# The single-page build and anything the tests write
+dist/
+shots/
+node_modules/
+*.log
+.DS_Store
+.env*

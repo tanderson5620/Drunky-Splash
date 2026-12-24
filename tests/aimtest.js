@@ -1,0 +1,14 @@
+// How often a shaky finger gets exactly the link it meant, for several settings of how near it must come. Runs the game's own picking in the page.
+const {chromium}=require('playwright'),fs=require('fs');const file=process.argv[2]||__dirname+'/../dist/index.html',T=+(process.argv[3]||1500),sig=JSON.parse(process.argv[4]||'[0.1,0.18,0.26]');
+(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:393,height:750}});p.on('pageerror',e=>console.log(e.message));
+const src=fs.readFileSync(file,'utf8').replace('const hot=window.claude','window.T={run(c){return eval(c)}};const hot=window.claude').replace(/function reach\(X,Y\)\{[^\n]*\n/,s=>s.replace('m=.56;','m=window.M??.56;').replace('(back?.12:0)','(back?(window.K??.12):0)'));
+await p.route('http://x.test/',r=>r.fulfill({contentType:'text/html',body:src}));await p.goto('http://x.test/',{waitUntil:'load'});await p.waitForTimeout(400);
+await p.evaluate(()=>T.run('met=99;start(1);atlas(false);1'));await p.waitForTimeout(900);
+await p.evaluate(c=>{window.CUT=c},+(process.argv[5]||0));const out=await p.evaluate(([T0,sig])=>T.run(`(()=>{const G=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.283*Math.random()),res=[];
+const quiet=[nudge,blip,chime];
+for(const M of [.46,.5,.54,.58,.62])for(const K of [.12]){window.M=M;window.K=K;const line=[M,K];for(const s0 of ${JSON.stringify([0])}.concat(${JSON.stringify(sig)})){let ok=0,part=0,n=0;for(let t=0;t<${T0};t++){for(const q of cells(o=>1))S.g[q[0]][q[1]]=make(rnd());
+ // a chain somebody might mean: no two pieces of it that could be joined some other way are skipped
+ let ch=null;for(let z=0;z<40&&!ch;z++){const all=cells(loose),c=[all[Math.random()*all.length|0]],L=4+Math.random()*4|0;for(;;){const a=near(...c.at(-1)).filter(q=>canAdd(c,q));if(!a.length||c.length>=L)break;c.push(a[Math.random()*a.length|0])}if(c.length>3)ch=c}if(!ch)continue;n++;
+ link=[];pl=null;const P=ch.map(q=>{const[a,b]=pos(...q);return[a+G()*s0*cw,b+G()*s0*cw]});let f=P[0];const p0=pick(...f)||ch[0];step(p0);const C=window.CUT,Q=P.map((q,i)=>i&&i<P.length-1?[q[0]*(1-C)+C*(P[i-1][0]+P[i+1][0])/2,q[1]*(1-C)+C*(P[i-1][1]+P[i+1][1])/2]:q);const R=[];if(C)for(let i=1;i<Q.length;i++){const a=Q[i-1],c=Q[i],d0=Q[i-2]||a,d1=Q[i+1]||c;for(let j=1;j<7;j++){const u=j/6,h=(k,w)=>.5*(2*a[k]+(c[k]-d0[k])*u+(2*d0[k]-5*a[k]+4*c[k]-d1[k])*u*u+(3*a[k]-d0[k]-3*c[k]+d1[k])*u*u*u);R.push([h(0),h(1)])}}for(const to of C?R:P.slice(1)){const k=Math.ceil(Math.hypot(to[0]-f[0],to[1]-f[1])/(cw*.16))||1;for(let i=1;i<=k;i++)step(reach(f[0]+(to[0]-f[0])*i/k,f[1]+(to[1]-f[1])*i/k));f=to}
+ if(link.length===ch.length&&link.every((q,i)=>key(q)===key(ch[i])))ok++;if(link.length>=3)part++;loosen()}line.push((ok/n*100).toFixed(1)+'/'+(part/n*100).toFixed(1))}res.push(line.join('  '))}return res.join('\\n')})()`),[T,sig]);
+console.log('near  undo  exact%/usable% for a finger off by 0,'+sig.join(',')+' of a cell\n'+out);await b.close()})();

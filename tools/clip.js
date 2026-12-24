@@ -1,0 +1,15 @@
+// clip.js file.html outdir night "setup" len perPiece(ms) after(ms) w h dpr : plays one link on a clock moved by hand, one picture per 1/60 s, and logs how the pieces wobble.
+const {chromium}=require('playwright'),fs=require('fs');const [,,file,dir,night='1',setup='1',len='5',per='95',after='1600',w='393',h='750',d='1',every='1']=process.argv;
+(async()=>{fs.mkdirSync(dir,{recursive:true});for(const f of fs.readdirSync(dir))if(/^f\d+\.(png|jpg)$/.test(f))fs.unlinkSync(dir+'/'+f);
+const b=await chromium.launch(),p=await b.newPage({viewport:{width:+w,height:+h},deviceScaleFactor:+d});const er=[];p.on('pageerror',e=>er.push((e.message+' '+e.stack).slice(0,500)));
+const src=fs.readFileSync(file,'utf8').replace('const hot=window.claude','window.T={run(c){return eval(c)}};const hot=window.claude');await p.route('http://x.test/',r=>r.fulfill({contentType:'text/html',body:src}));await p.clock.install({time:1e12});await p.goto('http://x.test/',{waitUntil:'load'});await p.clock.pauseAt(1e12+3e3);await p.clock.runFor(500);
+await p.evaluate(n=>T.run(`met=99;dug=true;Math.random=(()=>{let a=${n}*7+3;return()=>{a=(a*16807)%2147483647;return a/2147483647}})();start(${n});atlas(false);`),+night);await p.clock.runFor(1600);
+const said=await p.evaluate(c=>T.run(c),setup);if(typeof said==='string')console.log(said);await p.clock.runFor(400);
+const ch=await p.evaluate(L=>T.run(`(()=>{let best=[];const go=(ch,used)=>{if(ch.length>best.length)best=ch.slice();if(best.length>=${L})return;for(const q of near(...ch[ch.length-1])){const k=key(q);if(used.has(k)||!canAdd(ch,q))continue;used.add(k);ch.push(q);go(ch,used);ch.pop();used.delete(k);if(best.length>=${L})return}};for(const p of cells(loose)){if(at(p).k>=KINDS)continue;go([p],new Set([key(p)]));if(best.length>=${L})break}return best.map(p=>[...pos(...p),...p])})()`),+len);
+console.log('link',ch.length,JSON.stringify(ch.map(c=>c.slice(2))));let n=0,t=0;const log=[];
+const frame=async()=>{await p.clock.runFor(1000/60);t+=1000/60;if(n%+every===0)await p.screenshot({path:`${dir}/f${String(n/+every|0).padStart(4,'0')}.jpg`,type:'jpeg',quality:88});n++;log.push(await p.evaluate(c=>T.run(`JSON.stringify([${c.map(v=>`(at([${v[2]},${v[3]}])?.q||0).toFixed(3)`).join(',')},link.length,busy?1:0,parts.length,sips.length,lvl.toFixed(1)])`),ch))};
+await frame();await p.mouse.move(ch[0][0],ch[0][1]);await p.mouse.down();const f0=n;await frame();
+const fr=Math.max(1,Math.round(+per*60/1000));for(let i=1;i<ch.length;i++)for(let j=1;j<=fr;j++){const a=ch[i-1],c=ch[i],u=j/fr;await p.mouse.move(a[0]+(c[0]-a[0])*u,a[1]+(c[1]-a[1])*u);await frame()}
+const f1=n;for(let i=0;i<8;i++)await frame();await p.mouse.up();const f2=n;for(let i=0;i<+after*60/1000;i++)await frame();
+fs.writeFileSync(dir+'/log.json',JSON.stringify({f0,f1,f2,log}));console.log('frames',n,'down',f0,'last piece',f1,'release',f2,'errors',JSON.stringify(er));
+const L=log.map(JSON.parse);let end=f2;for(let i=f2;i<L.length;i++)if(L[i][ch.length+1])end=i;console.log('busy until',((end-f2)/60).toFixed(2),'s after release');await b.close()})().catch(e=>{console.log('FAIL',e.message.slice(0,600));process.exit(1)});
