@@ -29,4 +29,4 @@ const tint=c=>document.querySelector('meta[name=theme-color]')?.setAttribute('co
 function home(){$('home').hidden=false;tint('#5fd0f4');arrange();$('home').focus({preventScroll:true})}
 $('enter').addEventListener('click',()=>{const o=$('home');if(o.hidden||o.classList.contains('off'))return;tint('#bf9a5f');o.classList.add('off');if(sound){tone('triangle',392,392,0,.12,.14);tone('triangle',587,587,.09,.2,.14)}
  setTimeout(()=>{o.hidden=true;if(lobby){free(lobby.body,lobby.wheel,...lobby.pics,$('sun'),$('hill'),$('cast'));lobby=null}crew=null;rehearse()},calm?0:300);
- if($('map').hidden){wake();meet(S.lv);yell()}else wc.focus({preventScroll:true})});
+ wc.focus({preventScroll:true})});
