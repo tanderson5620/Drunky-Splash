@@ -29,7 +29,7 @@ const GRIP='M11 1.500Q13 .3 15 1.500V17H11z',CUPS='M13 15Q20.500 15.500 21.500 2
 let best={},upto=1,seen=1,kept=null,met='';
 const art=k=>$(k).querySelector('svg').outerHTML;
 // Steps of lawn, earth and stone, a piece on each: the way down.
-function steps(){for(const[a,b,w,f,l,t]of [[-152,-4,98,'#9ac943','#5c8c18',0],[-50,17,100,'#a06a3a','#4a2a12',1],[54,38,100,'#8d93b4','#3a3f5e',2]]){x.beginPath();x.roundRect(a,b,w,70-b,[12,12,0,0]);x.fillStyle=l;x.fill();x.beginPath();x.roundRect(a+3,b+3,w-6,70-b,[10,10,0,0]);x.fillStyle=t?f:'#7a4d28';x.fill();if(!t){x.beginPath();x.roundRect(a-3,b-3,w+6,17,8);x.fillStyle=f;x.fill()}else for(let i=0;i<5;i++)el(a+14+i*w*.18,b+18+i%2*16,6,4.500,'rgba(255,255,255,.22)');x.save();x.translate(a+w/2,b-27);x.scale(.6,.6);[()=>ART[2](),()=>ART[0](),()=>ART[5()]][t]?.();x.restore()}}
+function steps(){for(const[a,b,w,f,l,t]of [[-152,-4,98,'#9ac943','#5c8c18',0],[-50,17,100,'#a06a3a','#4a2a12',1],[54,38,100,'#8d93b4','#3a3f5e',2]]){x.beginPath();x.roundRect(a,b,w,70-b,[12,12,0,0]);x.fillStyle=l;x.fill();x.beginPath();x.roundRect(a+3,b+3,w-6,70-b,[10,10,0,0]);x.fillStyle=t?f:'#7a4d28';x.fill();if(!t){x.beginPath();x.roundRect(a-3,b-3,w+6,17,8);x.fillStyle=f;x.fill()}else for(let i=0;i<5;i++)el(a+14+i*w*.18,b+18+i%2*16,6,4.500,'rgba(255,255,255,.22)');x.save();x.translate(a+w/2,b-27);x.scale(.6,.6);[()=>ART[2](),()=>ART[0](),()=>ART[5]()][t]?.();x.restore()}}
 // The clog: a poop on its way round the bend and down the drain.
 function clog(){x.save();x.translate(-52,-14);x.scale(.86,.86);ART[13]();x.restore();for(const[w,f]of[[13,'#1c3a50'],[8,'#6fd0ff']]){P('M2-26Q48-34 56-2','',f,w);P('M40-12L57 4L70-14','',f,w)}grate(58,42,92)}
 // The first time something new turns up, a card shows it and says how to deal with it.
