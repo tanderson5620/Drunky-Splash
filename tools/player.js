@@ -24,7 +24,7 @@ let turn=0;const POWERS=['wrench','pipe','flush'];
 function game(n,goal,moves){deal(n);if(goal)S.goal=goal;if(moves)S.mv=moves;let guard=0,free=0,big=0,shine=0,count=0,sum=0;const inv=[],lens=Array(16).fill(0);
  while(S.mv>0&&!done()&&guard++<400){
   while(inv.length&&!done()){const k=inv.pop(),b=cells(o=>k!=='flush'||o.k<KINDS).map(p=>chop(k,p)).sort((a,b)=>worth({...b,kind:-1})-worth({...a,kind:-1}))[0];hitAll(b);fall()}
-  if(done())break;const ch=best();if(!ch)break;const pl=plan(ch);count++;sum+=pl.n;lens[Math.min(15,pl.n)]++;if(pl.kind===MANGO)free++;else S.mv--;hitAll(pl);if(pl.leave&&Math.random()<DROP)pl.leave=null;if(pl.leave)shine++;if(pl.n>6&&Math.random()>=DROP){big++;inv.push(POWERS[turn++%3])}
+  if(done())break;const ch=best();if(!ch)break;const pl=plan(ch);count++;sum+=pl.n;lens[Math.min(15,pl.n)]++;if(pl.kind===MANGO)free++;else S.mv--;hitAll(pl);if(pl.leave&&Math.random()<DROP)pl.leave=null;if(pl.leave)shine++;if(pl.n>=EARNS&&Math.random()>=DROP){big++;inv.push(POWERS[turn++%3])}
   if(!done()){serve(pl.kind);const w=wind();S.blood=Math.max(0,S.blood-w.lost);if(!pl.cut&&pl.kind!==MANGO)creep()}
   if(pl.leave)S.g[pl.leave[0][0]][pl.leave[0][1]]=pl.leave[1];fall();if(!done()&&!passed()){roll();fall()}if(passed())sink()}
  return{win:done(),left:S.mv,free,big,shine,count,len:sum/count,blood:S.blood,foes:foes(),poops:S.rn-S.rg,scr:S.scr,lens}}

@@ -50,7 +50,7 @@ function meet(n){const k=inside(n).find(k=>!met.includes(k));$('meet').hidden=!k
  list.forEach((f,i)=>{g.save();g.translate(351+(i-(list.length-1)/2)*230,126);g.scale(1.920,1.920);f();if(num){g.font=`600 ${k==='h'?48:56}px Outfit,sans-serif`;g.textAlign='center';g.lineJoin='round';g.lineWidth=13;g.strokeStyle='#3d1804';g.strokeText(num,0,32);g.fillStyle='#fff';g.fillText(num,0,32)}g.restore()});x=was;$('mt').textContent=name;$('mp').textContent=text;$('mk').dataset.k=k;setTimeout(()=>$('mk').focus({preventScroll:true}));return true}
 // A win is written down the moment it happens, before the last call plays out, so that leaving early never loses it.
 let won=null;
-function record(){const n=S.lv,f=plungers(Math.max(0,S.mv-S.xt)),old=best[n]||0,loot=[],first=n===upto;unbank();if(!old)loot.push(giftOf(n));if(f>2&&old<3)loot.push('round');for(const k of loot)pow[k]=Math.min(9,pow[k]+1);keepPow();if(f>old)best[n]=f;upto=Math.max(upto,Math.min(LAST,n+1));keep();won={f,old,loot,first}}
+function record(){const n=S.lv,f=plungers(Math.max(0,S.mv-S.xt)),old=best[n]||0,loot=[],first=n===upto;unbank();if(!old&&giftOf(n))loot.push(giftOf(n));for(const k of loot)pow[k]=Math.min(MOST,pow[k]+1);keepPow();if(f>old)best[n]=f;upto=Math.max(upto,Math.min(LAST,n+1));keep();won={f,old,loot,first}}
 // The last card. After a win he dances on it.
 const CROWN=['Final exam passed','Castle cleared','Basement drained','Motion carried','Topped out'],FORGET=['that pop quiz','that endless pipe maze','the smell of that basement','the minutes of the last meeting','forty floors of risers'];
 function show(win){tell('');if(win&&!won)record();if(!win)unbank();const n=S.lv,{f,old,loot,first}=win?won:{f:0,old:0,loot:[]},g=land(n),big=win&&boss(n),next=big&&n<LAST?THEME[g+1].name:'';won=null;if(win){tools();loot.forEach(gleamOn);chord();for(const[i,n]of[7,9,11,14].entries())bell(pitch(n)/2,.35+i*.12,.8,.07)}
@@ -61,12 +61,12 @@ function show(win){tell('');if(win&&!won)record();if(!win)unbank();const n=S.lv,
   :low?`He only reached ${reached(S.blood)}${deep}. He needs ${goalText()} to ${lowest()?'forget '+FORGET[g]:'go on down'}.`:left?`He is drunk enough${lowest()?'':' to go down'}, but ${left===grimy()?`${left} grime spot${left===1?' is':'s are'} still on the floor`:`${left===1?'1 obstacle is':left+' obstacles are'} still standing`}${deep}. All of it has to go.`:`He is drunk enough, but only ${S.rg} of ${S.rn} poops went down. The drain is still clogged.`;
  $('go').textContent=!win?'Try again':n===LAST?'Back to the map':next?'Next map':'Continue';$('go').dataset.n=win?n+1:n;$('over').hidden=false;curtain(win);$('go').focus({preventScroll:true})}
 // Somebody who opens the game for the first time is greeted by the man himself.
-// Superpowers are earned in play. Each spends one of its kind and no move.
-const EARN='Link 7 or more to earn superpowers.',POW={wrench:{name:'Wrench',how:EARN,use:'Tap a spot to whack it and everything around it.'},flush:{name:'Flush',how:EARN,use:'Tap a piece to flush every one like it.'},pipe:{name:'Burst pipe',how:EARN,use:'Tap a spot to clear its row and its column.'},happy:{name:'Happy hour',how:EARN,use:'Tap a piece to turn every one like it into limes.'},round:{name:'One more round',how:'Win with 3 plungers to earn one more round.',use:'Tap it again for 3 extra moves.'}};
-let pow={};const stock=v=>{for(const k in POW)pow[k]=Math.max(0,Math.min(9,v?v[k]|0:1))},keepPow=()=>store('splash-pow',pow);
-const giftOf=n=>['pipe','happy','wrench','round','flush'][(n-1)%5],scarce=()=>['wrench','pipe','flush','happy'].reduce((a,b)=>pow[b]<pow[a]?b:a);
+// Superpowers are few: one for every fifth level won, one for a very long link, and never more than three of a kind. Each spends one of its kind and no move.
+const MOST=3,EARN=`Link ${EARNS} or more to earn superpowers.`,POW={wrench:{name:'Wrench',how:EARN,use:'Tap a spot to whack it and everything around it.'},flush:{name:'Flush',how:EARN,use:'Tap a piece to flush every one like it.'},pipe:{name:'Burst pipe',how:EARN,use:'Tap a spot to clear its row and its column.'},happy:{name:'Happy hour',how:EARN,use:'Tap a piece to turn every one like it into limes.'},round:{name:'One more round',how:'Beat level 5 or level 30 to earn one more round.',use:'Tap it again for 3 extra moves.'}};
+let pow={};const stock=v=>{for(const k in POW)pow[k]=Math.max(0,Math.min(MOST,v?v[k]|0:k==='wrench'||k==='round'?1:0))},keepPow=()=>store('splash-pow',pow);
+const giftOf=n=>n%5?null:['round','pipe','wrench','happy','flush'][(n/5-1)%5],scarce=()=>['wrench','pipe','flush','happy'].reduce((a,b)=>pow[b]<pow[a]?b:a);
 const gleamOn=k=>{const b=$(k);b.classList.remove('got');void b.offsetWidth;b.classList.add('got')};
-function earn(k){pow[k]=Math.min(9,pow[k]+1);gleamOn(k);keepPow()}
+function earn(k){pow[k]=Math.min(MOST,pow[k]+1);gleamOn(k);keepPow()}
 // A superpower earned in play jumps out of the piece that earned it, clear of the words above, then drops into its place in the dock.
 function award(k,a,b){earn(k);if(calm)return;const e=$(k),to=e.getBoundingClientRect(),n=document.createElement('i'),X=Math.max(70,Math.min(W-70,a)),Y=b+92<oy+cw*ROWS?b+92:b-168,go=(c,d,q,t)=>`translate(${c}px,${d}px) scale(${q}) rotate(${t}deg)`;e.classList.remove('got');n.className='prize';n.dataset.p=k;n.innerHTML=art(k);n.style.cssText=`left:${X-44}px;top:${Y-44}px`;document.body.append(n);
  const run2=n.animate?.([{transform:go(a-X,b-Y,.1,-50),opacity:0},{transform:go(0,0,1.250,8),opacity:1,offset:.2},{transform:go(0,0,1,0),opacity:1,offset:.32},{transform:go(0,-6,1.060,0),opacity:1,offset:.52},{transform:go(to.left+to.width/2-X,to.top+to.height/2-Y,.42,0),opacity:1}],{duration:1100,easing:'ease-in-out',fill:'both'}),land=()=>{n.remove();e.classList.add('got');tone('triangle',990,1980,0,.2,.14)};if(run2)run2.onfinish=land;else land()}
@@ -103,7 +103,7 @@ function burst(pl,from,ch){
  setTimeout(()=>{if(id!==run)return;if(cheer)say(cheer,fx,fy-s*.7,1.250,1.350,sum?sum+' BAC'+(mild?', '+mild[0].toLowerCase()+mild.slice(1):''):mild);else if(sum||mild)say(sum?sum+' BAC':mild,fx,fy-s*.7,.92,1.050,sum?mild:'')},end+30);
  setTimeout(()=>{if(id!==run)return;S.blood=Math.round(S.blood*100)/100;for(const[q,k,by]of pl.tap)if(k>by.size&&at(q)?.k===KEG){at(q).t-=k-by.size;nudge(at(q),4);knock()}
   let dried=0,grew=null,order=[];const mixed=ch&&S.rita&&cutwater(pl.kind);
-  if(ch&&n>6){award(scarce(),fx,fy);tone('triangle',780,1560,.05,.3,.18)}
+  if(ch&&n>=EARNS){award(scarce(),fx,fy);tone('triangle',780,1560,.05,.3,.18)}
   if(ch&&!done()){const w=wind();if(w.lost){dried=w.lost;S.blood=Math.max(0,S.blood-w.lost);for(const p of w.dry)spray(p,GLASS());say('Sobered up',...pos(...w.dry[0]),.95,1.500,'-'+pts(dried)+' BAC')}
    order=serve(pl.kind);for(const p of order){at(p).nu=calm?0:1;spray(p,TIN(),.6)}if(order.length){tone('triangle',1320,1320,0,.22,.14);tone('triangle',1760,1760,.09,.3,.12)}
    if(!pl.cut&&pl.kind!==MANGO)grew=creep();if(grew){at(grew.p).nu=calm?0:1;if(!calm)ghosts.push({p:grew.p,o:Object.assign(grew.was,{pop:0})});tone('sawtooth',90,210,0,.28,.07);tone('triangle',180,420,.05,.25,.12)}}

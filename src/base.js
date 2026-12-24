@@ -15,7 +15,7 @@ const TIPS=[
 'Clear the clog: get both poops down to the drains.',
 'Link 5 or more for a shining piece. Link it again to clear a line.',
 'Final exam: webs, toilets and toilet paper. A shining piece hits its whole line.',
-'Link 7 or more: it shines both ways and earns a superpower.',
+'Link 7 or more: it shines both ways. 9 or more earns a superpower.',
 'Each piece you burst beside a keg knocks 1 off its number.',
 'Smash the coffee before it reaches 0, or it sobers him up.',
 '',
