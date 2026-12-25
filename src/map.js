@@ -133,7 +133,7 @@ function uncover(){const goal=Math.min(upto,LAST),was=seen;if(goal<=was)return f
  if(span){free(lands[g-1]);lands[g-1]=bakeLand(g-1)}lands[g]=bakeLand(g,shown(goal));if(calm)saw(goal);else flip={g,old,T,t:0,end:Math.max(...T.map(m=>m.d))+.7,goal,said:new Set(),plank:span?bridge(g):null};return true}
 const saw=goal=>{seen=goal;free(flip?.old);flip=null;keep();if(side>=0)hops()};
 // The name of the island at the top of the screen, and the buttons to its neighbours.
-const ashore=()=>{const g=sideOf(car.y);if(g!==side){side=g;$('mh').textContent=THEME[g].name;hops()}};
+const ashore=()=>{const g=sideOf(car.y);if(g!==side){side=g;$('mh').textContent=THEME[g].name;hops();flagged()}};
 function roam(d,now){let moving=false;
  if(flip){flip.t+=d;for(const m of flip.T)if(flip.t>m.d+.3&&!flip.said.has(m)){flip.said.add(m);tone('triangle',300+40*flip.said.size,520+40*flip.said.size,0,.12,.1);for(let i=0;i<5;i++)puffs.push({x:m.t.x+(Math.random()-.5)*70,y:m.t.y+20,u:(Math.random()-.5)*60,v:-30*Math.random(),t:.6,f:'#e9fffa'})}
   if(flip.plank){const i=Math.floor((flip.t-.4)/.07);if(i>=0&&i<14&&!flip.said.has(i)){flip.said.add(i);tone('square',190+i*9,120,0,.05,.09)}}

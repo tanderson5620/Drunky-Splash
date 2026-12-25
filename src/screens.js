@@ -154,7 +154,8 @@ for(const k in POW)$(k).addEventListener('click',()=>arm(k));
 $('tomap').addEventListener('click',()=>{if(!busy){tell('');park(S.lv);atlas(true)}});$('alt').addEventListener('click',()=>{park(S.lv);atlas(true)});$('shut').addEventListener('click',()=>atlas(false));
 // Outside Claude the game has an address of its own that can be passed on.
 const SHARE=self===top&&location.protocol==='https:'&&!/claude/.test(location.hostname);
-$('share').addEventListener('click',async()=>{const url=location.origin+location.pathname,text=`I got the plumber to ${target().toFixed(2)} on level ${S.lv} of Drunky Splash. Your turn.`,b=$('share');try{if(navigator.share)await navigator.share({title:'Drunky Splash',text,url});else{await navigator.clipboard.writeText(text+' '+url);b.textContent='Link copied'}}catch(e){if(e.name!=='AbortError')b.textContent=url}});
+async function pass(text,b){const url=location.origin+location.pathname;try{if(navigator.share)await navigator.share({title:'Drunky Splash',text,url});else{await navigator.clipboard.writeText(text+' '+url);b.textContent='Link copied'}}catch(e){if(e.name!=='AbortError')b.textContent=url}}
+$('share').addEventListener('click',()=>pass(`I got the plumber to ${target().toFixed(2)} on level ${S.lv} of Drunky Splash. Your turn.`,$('share')));
 for(const k of['pointerup','touchend','click','keydown'])document.addEventListener(k,unlock,{passive:true});
 // Holding a finger down must never open a phone's text magnifier or select the page.
 for(const k of['touchstart','contextmenu','selectstart','gesturestart'])document.addEventListener(k,e=>{if(!e.target.closest?.('button,#over section'))e.preventDefault()},{passive:false});

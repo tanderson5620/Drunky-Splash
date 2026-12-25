@@ -69,7 +69,7 @@ let last=0,slide=null;
 const glide=()=>{$('scene').style.transform=view?`translateY(${-view*cw}px)`:''};
 // One spring for every wobble: quick to give, slow to settle, about four swings a second.
 const SPRING=590,DRAG=8,nudge=(o,v)=>{if(o&&!calm)o.qv=(o.qv||0)+v};
-function tick(t){const d=Math.min(.033,(t-last)/1000);last=t;if(jobs.length)jobs.shift()();if(!$('home').hidden){greet(t);requestAnimationFrame(tick);return}if(!$('map').hidden){roam(d,t);requestAnimationFrame(tick);return}
+function tick(t){const d=Math.min(.033,(t-last)/1000);last=t;if(jobs.length)jobs.shift()();if(!$('home').hidden){greet(t);requestAnimationFrame(tick);return}if(!$('race').hidden){speedway(d);requestAnimationFrame(tick);return}if(!$('map').hidden){roam(d,t);requestAnimationFrame(tick);return}
  if(!$('over').hidden)perform(t);
  if(!busy&&!drag&&!armed&&!cur&&$('over').hidden&&$('meet').hidden){if(!tease&&t-idle>7000){tease=hint();teaseAt=t;tease?.forEach((p,i)=>setTimeout(()=>{if(tease&&at(p)){nudge(at(p),4.2);dirty=true}},i*110))}else if(tease&&t-teaseAt>1500){tease=null;idle=t-4500}}else if(!tease)idle=t;
  if(slide){slide.t+=d;const u=unit(slide.t/slide.T),was=view;slide.e=u<.5?4*u*u*u:1-(2-2*u)**3/2;view=slide.from+(S.top-slide.from)*slide.e;const y=(view-was)*cw;for(const p of parts)p.y-=y;glide();dirty=true;if(u>=1){const f=slide.then;slide=null;f()}}
