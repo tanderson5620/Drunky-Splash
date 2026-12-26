@@ -9,7 +9,7 @@ A comic link-and-burst puzzle for the phone. Swipe through three or more pieces 
 - Every can counts by the alcohol it really holds
 - Links of 5 or more leave a shining piece that clears a line; a link of 9 or more earns a superpower
 - Every board has a shape of its own, with grime to scrub off the floor and conveyor belts that move after every turn
-- A van race on every map: steer Carl past three other plumbers to win its trophy
+- A van race on every map: steer Carl past three other plumbers to win its trophy and a superpower
 - Clogged drains, cobwebs, kegs, coffee and toilets get in the way
 - Progress is kept on the phone it is played on
 

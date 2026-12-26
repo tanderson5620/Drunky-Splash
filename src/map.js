@@ -150,9 +150,9 @@ function roam(d,now){let moving=false;
   if(dir&&Math.abs(Math.cos(car.a))>.2)car.d=Math.cos(car.a)<0?-1:1;car.f=calm?car.d:Math.max(-1,Math.min(1,car.f+Math.sign(car.d-car.f)*Math.min(Math.abs(car.d-car.f),d*9)));car.tip+=((dir&&!calm?Math.sin(car.a)*.2:0)-car.tip)*(1-Math.exp(-9*d));
   let n=0;for(const o of STOPS)if(got(o.n)&&Math.hypot(o.p[0]-car.x,o.p[1]-car.y)<44)n=o.n;ashore();if(n!==near1){near1=n;info();if(n){tone('triangle',620,930,0,.16,.12);store('splash-van',stop(n))}}}
  for(const p of puffs){p.x+=p.u*d;p.y+=p.v*d;if(p.star)p.v+=190*d;p.t-=d}puffs=puffs.filter(p=>p.t>0);
- const w=innerWidth,h=innerHeight,mid=g=>(stop(g*TEN+1)[1]+stop(g*TEN+TEN)[1])/2,X=world.w/2,Y=mid(flip?land(flip.goal):sideOf(car.y));if(!cam)cam=[X,flip?mid(sideOf(car.y)):Y];const k=calm?1:1-Math.exp(-(flip?2.6:5)*d);cam[0]+=(X-cam[0])*k;cam[1]+=(Y-cam[1])*k;paintMap(now,moving)}
+ const w=innerWidth,h=innerHeight,mid=g=>(stop(g*TEN+1)[1]+stop(g*TEN+TEN)[1])/2,X=world.w/2+(RACES[flip?land(flip.goal):sideOf(car.y)][0]?1:-1)*48,Y=mid(flip?land(flip.goal):sideOf(car.y));if(!cam)cam=[X,flip?mid(sideOf(car.y)):Y];const k=calm?1:1-Math.exp(-(flip?2.6:5)*d);cam[0]+=(X-cam[0])*k;cam[1]+=(Y-cam[1])*k;paintMap(now,moving)}
 // All ten levels of an island fit on the screen, whatever its shape. The numbers and the van are drawn larger to make up for it.
-const zoom=()=>Math.max(.2,Math.min(1.35,innerWidth/660,(innerHeight-222)/1010)),bigger=()=>Math.max(1,Math.min(1.9,.92/mapZ)),swell=(g,X,Y,k,f)=>{g.save();g.translate(X,Y);g.scale(k,k);g.translate(-X,-Y);f();g.restore()};
+const zoom=()=>Math.max(.2,Math.min(1.35,innerWidth/750,(innerHeight-222)/1010)),bigger=()=>Math.max(1,Math.min(1.9,.92/mapZ)),swell=(g,X,Y,k,f)=>{g.save();g.translate(X,Y);g.scale(k,k);g.translate(-X,-Y);f();g.restore()};
 // The sea takes on the colour of the island it washes round.
 const seaAt=(Y,i)=>{const u=Math.max(0,Math.min(MAPS-1.001,(Y-ends[0][1]/2)/DROP)),a=u|0,f=unit((u-a-.25)*2),m=THEME[a].sea[i],n=THEME[a+1].sea[i];return`rgb(${m.map((v,j)=>Math.round(v+(n[j]-v)*f)).join()})`};
 function paintMap(now,moving){const g=wg,d=Math.min(2,devicePixelRatio||1),w=innerWidth,h=innerHeight,t=calm?0:now/1000;if(wc.width!==Math.round(w*d)||wc.height!==Math.round(h*d)){wc.width=Math.round(w*d);wc.height=Math.round(h*d)}mapZ=zoom();g.setTransform(d,0,0,d,0,0);
@@ -162,11 +162,33 @@ function paintMap(now,moving){const g=wg,d=Math.min(2,devicePixelRatio||1),w=inn
  const mid=sideOf(cam[1]);for(let i=0;i<MAPS;i++){const[a,b]=ends[i];if(Math.abs(i-mid)>1&&lands[i]&&flip?.g!==i){free(lands[i]);lands[i]=null}if(y0>b||y0+vh<a||i>land(flip?flip.goal:seen))continue;const c=flip?.g===i?flip.old:lands[i]??=bakeLand(i);if(c)g.drawImage(c,0,a,world.w,b-a)}
  if(flip){const L2=lands[flip.g],up=ends[flip.g][0],s2=L2.width/world.w;if(flip.plank){const[X,a,b]=flip.plank,L=(b-a+40)*unit((flip.t-.4)/1);if(L>0)g.drawImage(L2,(X-44)*s2,(a-22-up)*s2,88*s2,L*s2,X-44,a-22,88,L)}
   for(const m of [...flip.T].sort((a,b)=>a.t.y-b.t.y)){const p=Math.max(0,Math.min(1,(flip.t-m.d)/.55));if(!p)continue;const e=1-(1-p)**3,c=Math.cos((1-e)*3.1416),lift=-46*Math.sin(p*3.1416),[s0,s1]=THEME[flip.g].side;g.save();g.translate(m.t.x,m.t.y+lift);g.scale(1,Math.max(.04,Math.abs(c)));if(c>0){hexPath(g,0,14,HEX);g.fillStyle=s0;g.fill();hexPath(g,0,0,HEX+.5);g.clip();g.drawImage(L2,(m.t.x-HEX)*s2,(m.t.y-HEX-up)*s2,HEX*2*s2,HEX*2*s2,-HEX,-HEX,HEX*2,HEX*2)}else{hexPath(g,0,0,HEX);g.fillStyle=s1;g.fill();g.lineWidth=5;g.strokeStyle=s0;g.stroke()}g.restore()}}
+ for(let i=0;i<MAPS;i++)if(i<=land(flip?flip.goal:seen)&&!(flip&&flip.g===i)&&ends[i][1]>y0&&ends[i][0]<y0+vh)islet(g,i,t);
+ {const b=$('flag'),[X,Y]=raceAt(Math.max(0,side)),z=Math.max(48,190*mapZ);b.hidden=!!flip;b.style.width=b.style.height=z+'px';b.style.left=ax+X*mapZ-z/2+'px';b.style.top=ay+(Y-22)*mapZ-z/2+'px'}
  const inView=(X,Y)=>X>x0-120&&X<x0+vw+120&&Y>y0-60&&Y<y0+vh+170;for(const o of lettered)if(got(o.n)&&inView(o.x,o.y))letter(g,o);for(const o of STOPS)if(got(o.n)&&inView(...o.p))swell(g,...o.p,bigger()*.95,()=>plate(g,...o.p,o.n,o.n===near1,t));
  for(const p of puffs)if(!p.star)spotAt(g,p.x,p.y,7*(1.2-p.t),6*(1.2-p.t),p.f);
  swell(g,car.x,car.y+10,Math.min(1.45,bigger()),()=>van(g,t,moving));for(const o of world.tall)if(got(o.n)&&o.y>car.y+10&&o.y-o.h*(o.z||1)<car.y+10&&Math.abs(o.x-car.x)<o.w+56){tallOne(g,o);letter(g,o)}
  for(const p of puffs)if(p.star){g.save();g.translate(p.x,p.y);g.rotate(p.t*6);g.globalAlpha=Math.min(1,p.t*2);g.fillStyle=p.f;g.beginPath();for(let i=0;i<10;i++){const q=i%2?3:7;g.lineTo(Math.cos(i*.628)*q,Math.sin(i*.628)*q)}g.fill();g.restore()}
  g.setTransform(d,0,0,d,0,0);for(let i=0;i<3;i++){const X=((t*9+i*w*.55)%(w*1.8))-w*.4,Y=h*(.24+.23*i);for(let j=0;j<4;j++)spotAt(g,X+j*46,Y+(j%2)*16,58,26,'rgba(20,60,60,.05)')}}
+// Out in the water beside every island lies a small one with nothing on it but a race track. side of the island (1 is right), and how far below its first stop.
+const RACES=[[1,390],[1,350],[0,300],[0,350],[0,520]],raceAt=g=>[RACES[g][0]?700:10,stop(g*TEN+1)[1]+RACES[g][1]],isles=[];
+// A footbridge from the nearest shore.
+const pier=g=>{const[X,Y]=raceAt(g);let b,d=1e9;for(const t of world.tiles.values())if(!t.wood&&land(t.n)===g){const q=Math.hypot(t.x-X,t.y-Y);if(q<d){d=q;b=t}}return isles[g]=[b.x,b.y,X,Y]};
+const lap=(X,Y,a)=>[X+Math.cos(a)*58,Y+4+Math.sin(a)*33];
+function islet(g,i,t){const[a,b,X,Y]=isles[i]||pier(i),T=THEME[i],won=cups[i]?.p,ring=(w,f,dash=[])=>{g.setLineDash(dash);g.lineWidth=w;g.strokeStyle=f;g.beginPath();g.ellipse(X,Y+4,58,33,0,0,7);g.stroke();g.setLineDash([])},round=(q,f,y=0)=>spotAt(g,X,Y+y,88*q,60*q,f);
+ for(const[q,f]of[[1.340,'rgba(220,248,250,.33)'],[1.170,'rgba(240,255,252,.75)']])round(q,f,16);
+ const n=Math.hypot(X-a,Y-b),u=(X-a)/n,v=(Y-b)/n;g.save();g.translate(a+u*30,b+v*30);g.rotate(Math.atan2(v,u));g.fillStyle='#5a3413';g.fillRect(0,-9,n-95,24);for(let k=0;k<n-95;k+=9){g.fillStyle=k/9&1?'#dba262':'#c98d4e';g.fillRect(k,-11,8,20)}g.restore();
+ round(1,T.side[0],18);round(1,T.side[1],9);round(1,T.land[1]);round(.93,T.land[0],-1);ring(29,'#fff');ring(29,'#e8483c',[11,11]);ring(22,i===4?'#4b5267':'#6d7484');ring(2,'#fff',[7,8]);
+ // the finishing line, and two vans that never stop
+ for(let r=0;r<2;r++)for(let k=0;k<4;k++){g.fillStyle=(r+k)&1?'#fff':'#1c1c24';g.fillRect(X-5+r*5,Y+26.500+k*5.500,5,5.500)}
+ const vans=[[0,'#fff','#e3202a'],[2.500,'#2f7fe0','#fff']].map(([o,f,e])=>[...lap(X,Y,t*1.150+o),t*1.150+o,f,e]).sort((p,q)=>p[1]-q[1]);
+ const cars=k=>{for(const[p,q,c,f,e]of vans)if((q<Y+4)===k){spotAt(g,p,q+3,13,6,'rgba(20,20,30,.3)');g.save();g.translate(p,q);g.rotate(Math.sin(c)>0===Math.cos(c)>0?.12:-.12);g.fillStyle='#1c1c24';g.beginPath();g.roundRect(-14,-14,28,18,5);g.fill();g.fillStyle=f;g.beginPath();g.roundRect(-12,-12,24,13,3.500);g.fill();g.fillStyle=e;g.fillRect(-12,-6,24,3);g.restore()}};
+ cars(true);
+ // the chequered flag in the middle, waving; gold once its trophy is won
+ const top=Y-88,wave=k=>Math.sin(t*4-k*1.100)*k*1.100;g.lineCap='round';for(const[w,f]of[[9,'#4a2408'],[4.500,'#ffd23f']]){g.lineWidth=w;g.strokeStyle=f;g.beginPath();g.moveTo(X-26,Y+4);g.lineTo(X-26,top);g.stroke()}
+ g.beginPath();for(let k=0;k<=5;k++)g.lineTo(X-24+k*13,top+wave(k));for(let k=5;k>=0;k--)g.lineTo(X-24+k*13,top+42+wave(k));g.closePath();g.lineWidth=7;g.lineJoin='round';g.strokeStyle='#4a2408';g.stroke();for(let k=0;k<5;k++)for(let r=0;r<3;r++){g.fillStyle=(k+r)&1?'#1c1c24':won?'#ffc93c':'#fff';const y=top+r*14;g.beginPath();g.moveTo(X-24+k*13,y+wave(k));g.lineTo(X-10.500+k*13,y+wave(k+1));g.lineTo(X-10.500+k*13,y+14.500+wave(k+1));g.lineTo(X-24+k*13,y+14.500+wave(k));g.fill()}
+ cars(false);
+ g.beginPath();g.roundRect(X-52,Y+44,104,38,11);g.fillStyle='#d8161c';g.lineWidth=7;g.strokeStyle='#4a2408';g.stroke();g.fill();g.lineWidth=2.500;g.strokeStyle='#ffd23f';g.stroke();g.font='31px "Lilita One",Outfit,sans-serif';g.textAlign='center';g.fillStyle='#fff';g.fillText('RACE',X,Y+74);
+ if(!cups[i]){const y=top-34+(calm?0:Math.sin(t*4)*6);g.fillStyle='#ffd23f';g.strokeStyle='#4a2d16';g.lineWidth=6;g.beginPath();g.moveTo(X-17,y);g.lineTo(X+21,y);g.lineTo(X+2,y+24);g.closePath();g.stroke();g.fill()}}
 // A numbered stone at every stop, a bigger golden one at the tenth, with its name below.
 const CUP=new Path2D(PLUNGE);
 function plate(g,X,Y,n,on1,t){const won=best[n]||0,fresh=n===upto,top2=boss(n),z=top2?1.360:1,lift=on1?-3:0,e=(a,b,m,k,f,q=0)=>spotAt(g,X+a*z,Y+b*z+(b<5?lift:0),m*z,k*z,f,q);e(3,8,31,19,'rgba(50,28,8,.32)');e(0,5,29,21,top2?'#8a5200':'#6f4a22');e(0,0,29,21,won||top2?'#ffc93c':fresh?'#fff6e0':'#d9d2bd');e(0,0,24,16.500,won?'#2f9a3f':fresh?'#d3263f':'#8b8a78');e(-7,-7,10,4,'rgba(255,255,255,.35)',-.3);
