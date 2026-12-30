@@ -38,7 +38,7 @@ function bakeAll(){const gen=++bakes,job=f=>later(()=>{if(gen===bakes)f()});
   dab('halo',1.15,()=>{round(1.1,[0,'rgba(255,255,255,.95)'],[.5,'rgba(255,255,255,.7)'],[.78,'rgba(236,255,170,.45)'],[1,'rgba(236,255,170,0)']);for(let i=0;i<14;i++){x.rotate(Math.PI/7);const L=i%2?1.1:.95;x.beginPath();x.moveTo(-.035,.5);x.lineTo(0,L);x.lineTo(.035,.5);x.fillStyle='rgba(255,255,255,.65)';x.fill()}});
   // two points of light along the line a shining piece will clear
   dab('ray',1.55,()=>{for(const[g,f]of[[.2,'rgba(120,255,120,.16)'],[.15,'rgba(120,255,120,.24)'],[.1,'rgba(140,255,135,.4)'],[.05,'rgba(190,255,180,.75)'],[0,'#fff']]){const L=1.34+g,B=.33+g;x.beginPath();for(const d of[1,-1]){x[d>0?'moveTo':'lineTo'](-B*d,-.24*d);x.quadraticCurveTo(-B*.38*d,-(.24+L*.42)*d,0,-L*d);x.quadraticCurveTo(B*.38*d,-(.24+L*.42)*d,B*d,-.24*d)}x.closePath();x.fillStyle=f;x.fill()}});
-  sheet([...[0,1,2,3,4,5].map(k=>[k,()=>ART[k](0)]),...cans.map(k=>['rita'+k,()=>ART[k](0,1)]),...[8,10,11,12,13].map(k=>[k,ART[k]])],false);
+  sheet([...[0,1,2,3,4,5].map(k=>[k,()=>ART[k](0)]),...cans.map(k=>['rita'+k,()=>ART[k](0,1)]),...[8,10,11,12,13,'ball'].map(k=>[k,ART[k]])],false);
   sheet([...[0,1,2,3,4,5].map(k=>['a'+k,()=>ART[k](1)]),...cans.map(k=>['arita'+k,()=>ART[k](1,1)])],true);dirty=true});
  job(()=>{sheet(Object.entries(WILD),false);flat(60,s*SZ,GAUZE);dirty=true});
  job(()=>flat(60,s*1.16/62,Object.entries(GOO).flatMap(([k,[f,hi]])=>[...[0,1,2].map(v=>[k+v,()=>star(v,f,hi)]),[k+'z',()=>haze(f)]])));later(primeBits)}
@@ -48,7 +48,9 @@ const LOOK=[{base:[[129,178,40],[154,201,60]],tuft:['#6fa01f','#b6de62'],fringe:
 {base:[[78,190,66],[112,214,88]],tuft:['#3f9f2c','#aef07a'],fringe:['#7be04e','#6fd644','#88ea5a'],hedge:['#2f9a2a','#1f6f1e'],bloom:['#ffd83a','#ffffff','#ff7a62']},
 {base:[[63,164,134],[99,198,160]],tuft:['#2f8a70','#9be8ca'],fringe:['#74d5ad','#6acfa5','#7edab4'],hedge:['#2a9173','#1b6a53'],bloom:['#ffffff','#ffc4e0','#ffe9a8']},
 {base:[[206,134,58],[230,164,82]],tuft:['#9c5418','#ffd08a'],fringe:['#f0a63c','#e8973a','#f7b650'],hedge:['#b5651d','#7d4210'],bloom:['#e8532c','#ffd24a','#c23a1e']},
-{base:[[112,132,162],[138,158,188]],tuft:['#8394ad','#c3d2e6'],fringe:['#b9c6d8','#aab8cc','#c8d4e4'],hedge:['#6d7c94','#4b5870'],bloom:['#ffe14a','#ffffff','#ffb02e']}],look=()=>LOOK[land(S.lv)];
+{base:[[112,132,162],[138,158,188]],tuft:['#8394ad','#c3d2e6'],fringe:['#b9c6d8','#aab8cc','#c8d4e4'],hedge:['#6d7c94','#4b5870'],bloom:['#ffe14a','#ffffff','#ffb02e']},
+// a painted court
+{base:[[54,92,176],[68,110,200]],tuft:['#8fb4f0','#8fb4f0'],fringe:['#ff9a3c','#f58a2c','#ffaa50'],hedge:['#c9561a','#7a2c08'],bloom:['#ffffff','#ffd24a','#ff7a2a']}],look=()=>LOOK[land(S.lv)];
 const rand=n=>{const q=Math.sin(n*127.1+S.lv)*43758.5;return q-Math.floor(q)};
 // Slow drifting noise, read off a square of random numbers that is drawn up once per night.
 const veil=new Float32Array(16384);let veilFor=0;
@@ -65,6 +67,8 @@ const cut=()=>stops()[1]?oy+cw*(stops()[1]+.12):1e9,fade=(a,b)=>{if(cut()>1e8)re
 // z: how far beyond the edges of the cells, in units of s.
 function blob(z,f,dx=0,dy=0){const p=new Path2D;for(const[a,b,c,d]of core())p.rect(a+dx*s,b+dy*s,c-a,d-b);x.fillStyle=x.strokeStyle=f;x.lineJoin='round';x.lineWidth=2*s*(ROUND+z);x.fill(p);x.stroke(p)}
 // A steel drain, m wide, seen from a little above.
+// A hoop seen from in front, its net hanging below the rim.
+function hoop(a,b,m){const n=m*.13;el(a+m*.03,b+m*.16,m*.46,m*.2,'rgba(24,14,8,.35)');x.lineCap='round';for(const[w,f]of[[m*.075,'rgba(60,40,40,.5)'],[m*.04,'#ffffff']]){x.beginPath();for(let i=0;i<6;i++){const u=i/5*2-1;x.moveTo(a+u*m*.42,b);x.lineTo(a+(u*.6+.12)*m*.42,b+m*.3);x.moveTo(a+u*m*.42,b);x.lineTo(a+(u*.6-.12)*m*.42,b+m*.3)}x.lineWidth=w;x.strokeStyle=f;x.stroke()}for(const[w,f]of[[m*.15,'#5a1c06'],[m*.09,'#ff5a1f']]){x.beginPath();x.ellipse(a,b,m*.44,n,0,0,7);x.lineWidth=w;x.strokeStyle=f;x.stroke()}}
 function grate(a,b,m){const n=m*.3;el(a+m*.02,b+n*.16,m*.54,n*.62,'rgba(24,14,8,.42)');el(a,b,m*.52,n*.58,'#33404c');el(a,b-n*.05,m*.485,n*.5,'#d5e0e8');el(a,b,m*.42,n*.4,'#0c1a26');x.save();x.beginPath();x.ellipse(a,b,m*.42,n*.4,0,0,7);x.clip();el(a,b+n*.3,m*.34,n*.2,'#2f9fd8');for(let i=-2;i<3;i++){x.fillStyle='#8fa3b2';x.fillRect(a+i*m*.15-m*.028,b-n,m*.056,n*2);x.fillStyle='#e6eef4';x.fillRect(a+i*m*.15-m*.028,b-n,m*.02,n*2)}x.restore()}
 const depth=Y=>unit((Y-cut())/Math.max(1,HH-cut())),stoneAt=(t,l)=>{const m=(a,b)=>Math.round((a+(b-a)*t)*l);return`rgb(${m(196,142)},${m(170,146)},${m(140,190)})`};
 // A belt is a steel track laid in the floor, with arrows that show which way it runs.
@@ -74,6 +78,13 @@ function beltway(){for(const b of belts()){const L=b.map(p=>pos(...p)),way=new P
 function grime(end){const got=(c,r,n)=>S.gr[c]?.[r]>=n&&tile(c,r);for(const[n,lo,hi,dot]of[[1,'#6c6e7e','#9496a6','#b0b2c0'],[2,'#262536','#484759','#626176']]){const p=new Path2D,q=new Path2D;let any=false;
  for(let r=S.top;r<end;r++)for(let c=0;c<N;c++)if(got(c,r,n)){any=true;const[a,b]=pos(c,r),h=cw/2,z=cw*.24,L=got(c-1,r,n),E=got(c+1,r,n),U=got(c,r-1,n),D=got(c,r+1,n);p.roundRect(a-h-.3,b-h-.3,cw+.6,cw+.6,[L||U?0:z,E||U?0:z,E||D?0:z,L||D?0:z]);for(let i=0;i<3;i++){const u=hash(c*7+r*13+i),v=hash(c*3+r*29+i*5);q.moveTo(a+(u-.5)*cw*.8+cw*.07,b+(v-.5)*cw*.8);q.ellipse(a+(u-.5)*cw*.8,b+(v-.5)*cw*.8,cw*.07,cw*.05,0,0,7)}}
  if(!any)continue;x.fillStyle=lo;x.fill(p);x.save();x.translate(0,-cw*.045);x.fillStyle=hi;x.fill(p);x.restore();x.fillStyle=dot;x.fill(q)}}
+// Indoors: the lines of a court on narrow boards, and what lies about on them.
+function boards(g,w,h){const z=s*.62;g.lineWidth=1;g.strokeStyle='rgba(10,24,70,.16)';g.beginPath();for(let a=0;a<w;a+=z){g.moveTo(a,0);g.lineTo(a,h);for(let e=(a/z&1)*s*1.700;e<h;e+=s*3.400){g.moveTo(a,e);g.lineTo(a+z,e)}}g.stroke();g.lineWidth=s*.07;g.strokeStyle='rgba(255,255,255,.34)';g.beginPath();g.arc(w/2,0,w*.36,0,3.142);g.moveTo(w*.03,0);g.lineTo(w*.03,h);g.moveTo(w*.97,0);g.lineTo(w*.97,h);g.arc(w/2,h,w*.36,0,-3.142,true);g.stroke()}
+const CLUTTER={5:[
+()=>{x.save();x.scale(.42,.42);el(6,10,44,40,'rgba(10,16,40,.35)');ART.ball();x.restore()},
+()=>{box(-7,-16,14,32,'#7fd0ff',4,'#1c3a50',1.500);box(-5,-22,10,7,'#fff',2,'#1c3a50',1.500);box(-7,-4,14,9,'#ff7a2a')},
+()=>{P('M-4 0Q-26-22-30-8','','#e23a2c',2.500);el(4,2,12,12,'#7a5200');el(4,2,10,10,'#ffd23f');box(-14,-9,18,9,'#ffd23f',2,'#7a5200',1.500);el(4,2,4,4,'#7a5200')},
+()=>{P('M-9-20L0 2L9-20','','#2f6fe0',6);el(0,10,13,13,'#8a5a00');el(0,10,10.500,10.500,'#ffd23f');P('M0 4V16','','#8a5a00',3)}]};
 let painted='',dusk=null;
 function scenery(){const mark=[W,H,HH,ox,oy,S.lv].join();if(!W||mark===painted)return;painted=mark;const now=view,was=x;view=0;
  const d=Math.min(cv.width/W,Math.sqrt(9e6/W/HH)),w=W,h=HH,page=plain(Math.round(w*d),Math.round(h*d)),g=page.getContext('2d'),{base:[lo,hi],tuft,fringe,hedge,bloom}=look();g.scale(d,d);x=g;
@@ -82,9 +93,10 @@ function scenery(){const mark=[W,H,HH,ox,oy,S.lv].join();if(!W||mark===painted)r
  const lw=Math.ceil(w/6),lh=Math.ceil(h/6),low=canvas(lw,lh),lg=low.getContext('2d'),im=lg.createImageData(lw,lh);
  for(let j=0,i=0;j<lh;j++)for(let k=0;k<lw;k++,i+=4){const t=unit((.7*mist(k/15,j/15)+.3*mist(k/5+40,j/5)-.25)*1.8);for(let c=0;c<3;c++)im.data[i+c]=lo[c]+(hi[c]-lo[c])*t;im.data[i+3]=255}
  lg.putImageData(im,0,0);g.imageSmoothingQuality='high';g.drawImage(low,0,0,w,h);
+ const indoor=land(S.lv)>4;if(indoor)boards(g,w,h);
  // a few faint tufts, and here and there a daisy
- g.lineCap='round';g.lineWidth=1.500;for(let i=0;i<w*Math.min(h,end)/3200;i++){const a=fr(i)*w,e=fr(i+.37)*h;if(room(a,e)<s*.2)continue;g.globalAlpha=.16+.2*fr(i+.61);g.strokeStyle=tuft[i&1];g.beginPath();for(let j=-2;j<3;j++){g.moveTo(a+j*3,e);g.quadraticCurveTo(a+j*3.400,e-4,a+j*4.600,e-(8-Math.abs(j)*1.500))}g.stroke()}g.globalAlpha=1;
- const near2=[];for(let i=0;i<400&&near2.length<w*Math.min(h,end)/30000;i++){const a=fr(i+5e3)*w,e=fr(i+6e3)*h;if(room(a,e)<s*.35||a<10||a>w-10||near2.some(p=>Math.hypot(p[0]-a,p[1]-e)<s*1.6))continue;near2.push([a,e]);const z=s*(.075+.03*fr(i+8e3)),f=bloom[near2.length%3];oval(a+z*.3,e+z*1.200,z*1.700,z*.7,'rgba(35,75,15,.28)');for(let j=0;j<6;j++)oval(a+Math.cos(j*1.047)*z,e+Math.sin(j*1.047)*z*.9,z*.66,z*.56,f,j*1.047);oval(a,e,z*.6,z*.54,'#f7b52c')}
+ g.lineCap='round';g.lineWidth=1.500;for(let i=0;!indoor&&i<w*Math.min(h,end)/3200;i++){const a=fr(i)*w,e=fr(i+.37)*h;if(room(a,e)<s*.2)continue;g.globalAlpha=.16+.2*fr(i+.61);g.strokeStyle=tuft[i&1];g.beginPath();for(let j=-2;j<3;j++){g.moveTo(a+j*3,e);g.quadraticCurveTo(a+j*3.400,e-4,a+j*4.600,e-(8-Math.abs(j)*1.500))}g.stroke()}g.globalAlpha=1;
+ const near2=[];for(let i=0;i<400&&near2.length<w*Math.min(h,end)/30000;i++){const a=fr(i+5e3)*w,e=fr(i+6e3)*h;if(room(a,e)<s*.35||a<10||a>w-10||near2.some(p=>Math.hypot(p[0]-a,p[1]-e)<s*1.6))continue;near2.push([a,e]);if(indoor){g.save();g.translate(a,e);g.rotate((fr(i+9e3)-.5)*.9);g.scale(s/90,s/90);x=g;const D=CLUTTER[land(S.lv)];D[(place(S.lv)+near2.length)%D.length]();g.restore();continue}const z=s*(.075+.03*fr(i+8e3)),f=bloom[near2.length%3];oval(a+z*.3,e+z*1.200,z*1.700,z*.7,'rgba(35,75,15,.28)');for(let j=0;j<6;j++)oval(a+Math.cos(j*1.047)*z,e+Math.sin(j*1.047)*z*.9,z*.66,z*.56,f,j*1.047);oval(a,e,z*.6,z*.54,'#f7b52c')}
  if(end<h)cellar(g,w,h,end,(a,e)=>gap(C,a,e)-(ROUND+.3)*s,fr,oval);
  // the hedge: a soft bright edge, then its dark side, seen where it stands between us and the light
  blob(.2,fade('rgba(52,84,10,.20)','rgba(20,8,6,.30)'),.03,.08);blob(.29,fade(fringe[0],'#8a7a74'),-.1,-.1);blob(.235,fade(hedge[0],'#55463f'),-.115,-.115);blob(.165,fade(hedge[1],'#3a2d2a'),-.1,-.1);
@@ -102,7 +114,7 @@ function scenery(){const mark=[W,H,HH,ox,oy,S.lv].join();if(!W||mark===painted)r
  // the hedge's own ragged foot, falling on the floor along the top and the left
  tufty(rim(.02,.06,0),[hedge[1]],.042,(i,j)=>i<-.2||j<-.2);
  // a drain at the foot of every column that a poop can come down
- if(level(S.lv).rub){x=g;for(let c=0;c<N;c++){let r=S.tile[c].length-1;while(r>=0&&!tile(c,r))r--;const[a,b]=pos(c,r);grate(a,b+cw*.6,cw*.74)}x=floor.getContext('2d')}
+ if(level(S.lv).rub){x=g;for(let c=0;c<N;c++){let r=S.tile[c].length-1;while(r>=0&&!tile(c,r))r--;const[a,b]=pos(c,r);(hoops()?hoop:grate)(a,b+cw*(hoops()?.52:.6),cw*.74)}x=floor.getContext('2d')}
  free(dusk);dusk=null;if(HH>H){x.fillStyle='#2a1206';x.fillRect(0,0,w,h);dusk=swift(floor)}else free(floor);
  const c=$('scene');c.width=page.width;c.height=page.height;c.getContext('2d').drawImage(page,0,0);c.style.height=h+'px';free(page,low);x=was;view=now;glide()}
 // Under the lawn: raw earth with roots hanging in it, then old stone with pipes across it, valves, work lamps and puddles, cooler and darker the deeper it goes.

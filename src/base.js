@@ -54,6 +54,16 @@ const TIPS=[
 'Smash the coffee first. Then bring down the clog.',
 '',
 'Thorns first, then the kegs. The toilets can wait.',
+'',
+'Clear the pieces under each ball. Drop it down to the hoop to score.',
+'Webs first, then burst whatever is beside the kegs.',
+'Smash the coffee, then scrub the gym floor.',
+'',
+'Three balls to sink. The belt moves them, so look where it points.',
+'Cut the thorns early. The kegs can wait.',
+'',
+'Toolboxes are guarding the hoops. Open them up.',
+'Coffee first, then the thorns under the belt.',
 ''];
 // What he shouts as a level begins, one line of his own for each. | starts a new line.
 const SAY=[
@@ -106,8 +116,18 @@ const SAY=[
 'Safety third',
 'Measure once,|drink twice',
 'Almost there.|I see two|of everything.',
-'Last call,|legend'];
-const needs=o=>o.web?TIPS[2]:o.k===TOILET?`This toilet needs ${['','one more hit','two more hits','three hits'][o.hp]}. Burst pieces beside it.`:o.k===KEG?`Burst ${o.t} more piece${o.t===1?'':'s'} beside this keg to blow it up.`:o.k===THORN?TIPS[21]:o.k===ROLL?TIPS[5]:o.k===BOX?TIPS[16]:o.k===COFFEE?TIPS[12]:o.k===POOP?'Clear the pieces under the poop. It has to get down to the drain.':'';
+'Last call,|legend',
+'Orange slices?|I brought|limes',
+'Everybody|gets a|trophy. Burp.',
+'My knees are|in eighth|grade too',
+'Cut from JV.|Twice.',
+'Letterman|jacket still|fits. Sorta.',
+'State finals.|Nobody tell|my wife.',
+'Full ride?|I took|the bus',
+'With the last|pick... the|plumber!',
+'Playoff beard:|already had|one',
+'For the ring!|And the drain|under it!'];
+const needs=o=>o.web?TIPS[2]:o.k===TOILET?`This toilet needs ${['','one more hit','two more hits','three hits'][o.hp]}. Burst pieces beside it.`:o.k===KEG?`Burst ${o.t} more piece${o.t===1?'':'s'} beside this keg to blow it up.`:o.k===THORN?TIPS[21]:o.k===ROLL?TIPS[5]:o.k===BOX?TIPS[16]:o.k===COFFEE?TIPS[12]:o.k===POOP?hoops()?'Clear the pieces under the ball. It has to get down to the hoop.':'Clear the pieces under the poop. It has to get down to the drain.':'';
 const tipOf=n=>TIPS[n-1]||orders();
 const hash=n=>{const q=Math.sin(n*91.7+4.7)*43758.5;return q-Math.floor(q)};
 
