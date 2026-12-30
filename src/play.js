@@ -19,7 +19,7 @@ let beams=[],ghosts=[],sips=[],lvl=0,cup=[0,0],gulped=0;
 // Drawing angles for a shining piece's line: column, row.
 const TURN={0:0,3:Math.PI/2};
 // Which picture a piece wears. Links that would knock a keg show its number as it will be.
-const wears=o=>o.k===TOILET?17-o.hp:o.k===THORN?18+(o.u*3|0):o.k===BOX&&o.hp<2?12:cutwater(o.k)&&S.rita?'rita'+o.k:o.k===POOP&&hoops()?'ball':o.k;
+const wears=o=>o.k===TOILET?17-o.hp:o.k===THORN?18+(o.u*3|0):o.k===BOX&&o.hp<2?12:cutwater(o.k)&&S.rita?'rita'+o.k:o.k===POOP&&hoops()?'ball':o.k===POOP&&depot()?garb():o.k,garb=()=>{const k='garb'+(place(S.lv)-1);if(!pic[k]&&pic[0]){const was=x;sheet([DRESSED[place(S.lv)-1]],false);x=was}return pic[k]?k:13};
 let knocks=new Map(),marked=new Set(),linked=new Set();
 // Every piece stands upright on the foot of its cell, all of them the same size. q: how far it is squashed (below 0: stretched).
 function piece(o,c,r,now,touched){o.u??=Math.random();let[a,b]=pos(c,r);if(o.m>0){a+=o.mx*o.m*cw;b+=o.my*o.m*cw}const y=b+o.dy*cw;if(y<-cw||y>H+cw)return;

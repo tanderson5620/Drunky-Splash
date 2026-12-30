@@ -4,7 +4,7 @@ A comic link-and-burst puzzle for the phone. Swipe through three or more pieces 
 
 **Play it: https://tanderson5620.github.io/Drunky-Splash/**
 
-- 60 levels on one road through six maps: apprentice school, Super Plumber World, residential, union meeting, commercial, basketball
+- 80 levels on one road through eight maps: apprentice school, Super Plumber World, residential, union meeting, commercial, basketball, Curtis Strange Elementary, the Coca-Cola warehouse
 - The tenth level of every map is the hardest, and beating it opens the next map
 - Every can counts by the alcohol it really holds
 - Links of 5 or more leave a shining piece that clears a line; a link of 9 or more earns a superpower
@@ -33,7 +33,7 @@ Open `index.html` in a browser, or serve this folder. Nothing has to be installe
 | `src/play.js` | Drawing and moving the board |
 | `src/effects.js` | Sounds, splashes and bursts |
 | `src/screens.js` | The bars, cards, power-ups, saving and the finger |
-| `src/map.js` | The road and the six maps |
+| `src/map.js` | The road and the eight maps |
 | `src/boot.js` | Starting up, and taking over progress from older versions |
 | `web/` | The preview picture for shared links and the home screen icon, painted by `tools/cover.js` |
 | `build.py` | Folds it all into one page, `dist/index.html`, for places that take a single file |
@@ -46,7 +46,7 @@ Open `index.html` in a browser, or serve this folder. Nothing has to be installe
 python3 build.py          # dist/index.html, which the tests open
 node tests/rules.js 3     # the rules alone, a few games of every level
 node tests/flow.js a      # the game by its buttons; parts a to g
-node tests/soak.js 1-60   # whole games on the real page
+node tests/soak.js 1-80   # whole games on the real page
 node tests/roads.js 0     # the van on each map; 5 for the bridges
 ```
 
