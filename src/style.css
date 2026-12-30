@@ -84,3 +84,10 @@ h1,#list{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(
 #card h2{margin:0 0 8px;font:400 30px/1.050 "Lilita One",Outfit,sans-serif;text-wrap:balance}#card p{margin:0 0 18px;text-wrap:pretty}#rv{display:block;width:240px;height:115px;margin:0 auto 12px}#card button{display:block;min-width:190px;margin:0 auto 11px;min-height:48px}#rgo{background:linear-gradient(#7fd63f,#3a9e24);box-shadow:0 4px 0 #22691a;color:#fff}#card #rl[hidden]{display:none}#rshare{background:linear-gradient(#ffe38c,#f7bd3c);box-shadow:0 4px 0 #b37d16}#card button[hidden]{display:none}#card button:focus-visible,#quit:focus-visible{outline-color:var(--bark)}#card #rback{margin-bottom:0}
 @media(max-height:520px){#rv{display:none}#card section{max-width:460px;padding:14px 24px}#card p{margin-bottom:10px}}
 @media(max-height:430px){#pads{flex-direction:row}}
+
+#jim{position:fixed;z-index:6;inset:0;overflow:hidden;background:#f3dfc0;touch-action:manipulation}#jim.dark{background:#120c2e}#corridor{display:block;width:100%;height:100%}
+#say{position:absolute;left:50%;bottom:calc(20% + min(90.5vw,57.4vh) + 14px);translate:-50% 0;width:max-content;max-width:min(330px,88vw);margin:0;padding:14px 20px;border-radius:24px;background:#fff;color:#2b1a14;box-shadow:0 0 0 3px #2b1a14,0 6px 0 #2b1a1433;font:400 25px/1.150 "Lilita One",Outfit,sans-serif;text-align:center;text-wrap:balance;transform-origin:50% 100%;animation:said .26s cubic-bezier(.3,1.7,.5,1)}
+#say::after{content:"";position:absolute;left:calc(50% + 4px);bottom:-13px;width:20px;height:20px;background:#fff;rotate:45deg;box-shadow:3px 3px 0 #2b1a14}@keyframes said{from{scale:.3;opacity:0}}
+#jgo{position:absolute;left:50%;bottom:calc(max(10px,var(--sab)) + 14px);translate:-50% 0;min-width:170px;min-height:54px;font-size:20px;background:linear-gradient(#7fd63f,#3a9e24);box-shadow:0 4px 0 #22691a;color:#fff}
+@media(max-height:480px){#say{left:calc(50% + 24vh);bottom:52%;translate:0 0;max-width:calc(50vw - 24vh - 14px);font-size:19px}#say::after{display:none}#jgo{left:auto;right:16px;translate:0 0}}
+@media(prefers-reduced-motion:reduce){#say{animation:none}}

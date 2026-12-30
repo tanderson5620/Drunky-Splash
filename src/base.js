@@ -166,7 +166,7 @@ const SAY=[
 'Top shelf.|How did it|get up there?',
 'Somebody|microwaved|what?!',
 'Third shift|never|flushes',
-'Jim. Buddy.|We need|to talk.'];
+'Jim. Buddy.|It wasn\'t|me.'];
 const needs=o=>o.web?TIPS[2]:o.k===TOILET?`This toilet needs ${['','one more hit','two more hits','three hits'][o.hp]}. Burst pieces beside it.`:o.k===KEG?`Burst ${o.t} more piece${o.t===1?'':'s'} beside this keg to blow it up.`:o.k===THORN?TIPS[21]:o.k===ROLL?TIPS[5]:o.k===BOX?TIPS[16]:o.k===COFFEE?TIPS[12]:o.k===POOP?hoops()?'Clear the pieces under the ball. It has to get down to the hoop.':'Clear the pieces under the poop. It has to get down to the drain.':'';
 const tipOf=n=>TIPS[n-1]||orders();
 const hash=n=>{const q=Math.sin(n*91.7+4.7)*43758.5;return q-Math.floor(q)};

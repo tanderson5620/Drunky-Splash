@@ -245,5 +245,5 @@ function hop(g){if(flip||!THEME[g])return;if(g*TEN>=seen){$('where').textContent
  $('map').addEventListener('keydown',e=>{if(e.key.startsWith('Arrow')){e.preventDefault();keysDown.add(e.key)}else if(e.key==='Enter'&&e.target===wc&&near1>0)$('play').click();else if(e.key==='Escape'&&!$('shut').hidden)atlas(false)});addEventListener('keyup',e=>keysDown.delete(e.key));
  $('list').addEventListener('click',e=>{const b=e.target.closest('button');if(b)drive(...stop(+b.dataset.n))});
  $('up').addEventListener('click',()=>hop(side-1));$('down').addEventListener('click',()=>hop(side+1));
- $('play').addEventListener('click',()=>{if(near1<1||near1>upto||flip)return;if(kept?.lv===near1){if(kept!==S)resume(kept);atlas(false);return}start(near1);atlas(false);yell()});
- $('re').addEventListener('click',()=>{if(near1<1||near1>upto||flip)return;start(near1);atlas(false);yell()})}
+ $('play').addEventListener('click',()=>{if(near1<1||near1>upto||flip)return;if(kept?.lv===near1){if(kept!==S)resume(kept);atlas(false);return}start(near1);atlas(false);begin()});
+ $('re').addEventListener('click',()=>{if(near1<1||near1>upto||flip)return;start(near1);atlas(false);begin()})}
