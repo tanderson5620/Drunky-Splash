@@ -27,6 +27,7 @@ Open `index.html` in a browser, or serve this folder. Nothing has to be installe
 | `src/base.js` | Small helpers for drawing and timing |
 | `src/race.js` | The 3D kart race on every map |
 | `src/jim.js`, `src/finals.js` | The scenes before level 80 (Jim calls him in) and level 60 (the walk into the arena) |
+| `src/lisa.js` | Mrs. Lisa's ten lessons, one before each level of Curtis Strange Elementary |
 | `src/pieces.js` | The pictures of the pieces and obstacles |
 | `src/scenery.js` | The ground round the board, one look for each map |
 | `src/plumber.js` | The plumber: his face, his dance and his sulk |

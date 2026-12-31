@@ -33,4 +33,4 @@ function arena(now){const F=fin;if(!F)return;F.from||=now;const v=$('corridor'),
 function offstage(){if(fin.crowd)free(...fin.crowd);if(fin.mug)free(fin.mug);fin=null;leave()}
 $('jgo').addEventListener('click',()=>{if(!fin||fin.go)return;if(calm){offstage();return}if((performance.now()-fin.from)/1000<RUN+1.250)fin.from=performance.now()-(RUN+1.250)*1000;fin.go=performance.now();$('jgo').hidden=true;tone('sawtooth',233,233,0,.5,.16);tone('square',311,311,0,.5,.07)});
 // What plays when a level is chosen on the map.
-const begin=()=>S.lv===LAST?visit():S.lv===60?enter60():yell();
+const begin=()=>S.lv===LAST?visit():S.lv===60?enter60():S.lv>60&&S.lv<71?lesson():yell();
